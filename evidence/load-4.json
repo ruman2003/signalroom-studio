@@ -1,0 +1,85 @@
+{
+  "evidence": "SIMULATED_LOCAL_REPLAY",
+  "passed": true,
+  "streams": 4,
+  "seconds_per_stream": 12,
+  "bitrate_target": "5M",
+  "window_seconds": 6,
+  "mode": "editor_and_qc",
+  "output_width": 360,
+  "wall_seconds": 18.193,
+  "host": "Windows-11-10.0.26300-SP0",
+  "logical_cpus": 16,
+  "ffmpeg": "ffmpeg version 9.0.1-full_build-www.gyan.dev Copyright (c) 2000-2026 the FFmpeg developers",
+  "processed_windows": {
+    "replay-1": 2,
+    "replay-2": 2,
+    "replay-3": 2,
+    "replay-4": 2
+  },
+  "hard_qc_passes": {
+    "replay-1": 2,
+    "replay-2": 2,
+    "replay-3": 2,
+    "replay-4": 2
+  },
+  "measured_coverage_seconds": 48.0,
+  "pending_to_analysis_p95_seconds": 4.334,
+  "analysis_runtime_p95_seconds": 1.541,
+  "host_cpu_percent_p95": 75.3,
+  "process_tree_peak_rss_bytes": 440872960,
+  "host_cpu_steal_percent_p95": null,
+  "volume_peak_free_bytes_delta": 61030400,
+  "feeds": [
+    {
+      "source": "replay-1",
+      "received_bytes": 8005040,
+      "epochs": 2,
+      "captured_ms": 12000
+    },
+    {
+      "source": "replay-2",
+      "received_bytes": 8005040,
+      "epochs": 2,
+      "captured_ms": 12000
+    },
+    {
+      "source": "replay-3",
+      "received_bytes": 8005040,
+      "epochs": 2,
+      "captured_ms": 12000
+    },
+    {
+      "source": "replay-4",
+      "received_bytes": 8005040,
+      "epochs": 2,
+      "captured_ms": 12000
+    }
+  ],
+  "incidents": [
+    {
+      "source": "replay-1",
+      "code": "CAPTURE_DISCONTINUITY",
+      "count": 1
+    },
+    {
+      "source": "replay-2",
+      "code": "CAPTURE_DISCONTINUITY",
+      "count": 1
+    },
+    {
+      "source": "replay-3",
+      "code": "CAPTURE_DISCONTINUITY",
+      "count": 1
+    },
+    {
+      "source": "replay-4",
+      "code": "CAPTURE_DISCONTINUITY",
+      "count": 1
+    }
+  ],
+  "errors": [],
+  "external_api_calls": 0,
+  "external_cost_usd": 0,
+  "qualification": "Production host and authorized feed soak pending"
+}

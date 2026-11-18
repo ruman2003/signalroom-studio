@@ -1,0 +1,31 @@
+CREATE TABLE IF NOT EXISTS sources (
+ id TEXT PRIMARY KEY, name TEXT NOT NULL, kind TEXT NOT NULL, game TEXT NOT NULL,
+ locator TEXT NOT NULL, rights_note TEXT NOT NULL, grant_until BIGINT NOT NULL,
+ destinations TEXT NOT NULL, active INTEGER NOT NULL, revoked INTEGER NOT NULL,
+ priority INTEGER NOT NULL DEFAULT 1, grant_version TEXT NOT NULL, created BIGINT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS jobs (
+ id TEXT PRIMARY KEY, source_id TEXT NOT NULL REFERENCES sources(id), title TEXT NOT NULL,
+ asset TEXT NOT NULL, digest TEXT NOT NULL, epoch TEXT NOT NULL, offset_ms BIGINT NOT NULL,
+ dedupe TEXT NOT NULL UNIQUE, state TEXT NOT NULL, created BIGINT NOT NULL,
+ updated BIGINT NOT NULL, version INTEGER NOT NULL, attempts INTEGER NOT NULL,
+ lease TEXT NOT NULL, leased_until BIGINT NOT NULL, result TEXT NOT NULL,
+ result_dir TEXT NOT NULL, options TEXT NOT NULL, reason TEXT NOT NULL,
+ grant_version TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS ix_jobs_queue ON jobs(state, created);
+CREATE TABLE IF NOT EXISTS events (
+ id TEXT PRIMARY KEY, ts BIGINT NOT NULL, kind TEXT NOT NULL, subject TEXT NOT NULL, detail TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS ix_event_time ON events(ts);
+CREATE TABLE IF NOT EXISTS intents (
+ id TEXT PRIMARY KEY, job_id TEXT NOT NULL REFERENCES jobs(id), platform TEXT NOT NULL,
+ account_id TEXT NOT NULL, state TEXT NOT NULL, payload TEXT NOT NULL, lease TEXT NOT NULL,
+ leased_until BIGINT NOT NULL, next_run BIGINT NOT NULL, created BIGINT NOT NULL,
+ UNIQUE(job_id,platform,account_id)
+);
+CREATE TABLE IF NOT EXISTS observations (
+ id TEXT PRIMARY KEY, intent_id TEXT NOT NULL REFERENCES intents(id), ts BIGINT NOT NULL, data TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS runtime (id TEXT PRIMARY KEY, ts BIGINT NOT NULL, value TEXT NOT NULL);
+
