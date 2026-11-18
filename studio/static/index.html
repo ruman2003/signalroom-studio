@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#101219" />
+    <title>Signalroom · Control room</title>
+    <link rel="icon" href="/static/mark.svg" />
+    <link rel="stylesheet" href="/static/style.css" />
+    <script type="module" src="/static/app.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to workspace</a>
+    <aside id="sidebar">
+      <div class="identity">
+        <img src="/static/mark.svg" alt="" /><strong
+          >Signalroom<span>.</span></strong
+        >
+      </div>
+      <div class="workspace">
+        <div class="workspaceIcon">S</div>
+        <div><b>Studio workspace</b><small>Owner console</small></div>
+      </div>
+      <p class="navLabel">Workspace</p>
+      <nav id="primary"></nav>
+      <p class="navLabel">Manage</p>
+      <nav id="secondary"></nav>
+      <div class="sidebarFoot"><i></i><span id="engine">Connecting</span></div>
+      <div class="profile">
+        <span class="avatar">S</span>
+        <div><b>Studio owner</b><small>Administrator</small></div>
+      </div>
+    </aside>
+    <div class="shell">
+      <header>
+        <button id="menu" class="iconBtn" aria-label="Open navigation"></button>
+        <div id="crumb"></div>
+        <div class="headerRight">
+          <span class="mode" id="mode">Draft only</span
+          ><button
+            id="activity"
+            class="iconBtn"
+            aria-label="View activity log"
+          ></button>
+        </div>
+      </header>
+      <main id="main" tabindex="-1">
+        <div class="pageHead">
+          <div>
+            <div class="eyebrow"><i></i> Studio workspace</div>
+            <h1>Control room</h1>
+          </div>
+        </div>
+        <div class="loading">Connecting to the studio…</div>
+      </main>
+    </div>
+    <dialog id="dialog"><div id="dialogBody"></div></dialog>
+    <div id="toast" role="status" aria-live="polite"></div>
+  </body>
+</html>

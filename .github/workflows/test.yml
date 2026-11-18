@@ -1,0 +1,26 @@
+name: Studio checks
+on: [push, pull_request]
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: ci_ephemeral
+          POSTGRES_DB: signalroom_ci
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg fonts-dejavu-core
+      - run: pip install -r requirements.txt pytest pillow psutil
+      - run: python -m pytest -q
+      - run: python -m scripts.db_drill
+        env:
+          DATABASE_URL: postgresql+psycopg://postgres:ci_ephemeral@localhost:5432/signalroom_ci
+          STUDIO_DATA: /tmp/signalroom-ci-data
+      - run: docker build -t signalroom:ci .

@@ -1,0 +1,88 @@
+name: signalroom
+x-studio: &studio
+  image: signalroom:${STUDIO_TAG:-pilot}
+  build:
+    context: .
+    args:
+      INSTALL_ASR: ${INSTALL_ASR:-false}
+  env_file: .env
+  environment:
+    APP_ENV: production
+    DATABASE_URL: postgresql+psycopg://studio:${POSTGRES_PASSWORD:?Set a random hexadecimal database password}@postgres:5432/studio
+    STUDIO_DATA: /var/lib/signalroom
+  volumes:
+    - media:/var/lib/signalroom
+    - oauth:/run/studio-oauth
+  restart: unless-stopped
+  init: true
+  stop_grace_period: 60s
+  security_opt: ["no-new-privileges:true"]
+  cap_drop: [ALL]
+  depends_on:
+    postgres:
+      condition: service_healthy
+services:
+  postgres:
+    image: postgres:17-bookworm
+    environment:
+      POSTGRES_DB: studio
+      POSTGRES_USER: studio
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
+    volumes:
+      - database:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL","pg_isready -U studio -d studio"]
+      interval: 10s
+      timeout: 5s
+      retries: 8
+    restart: unless-stopped
+  api:
+    <<: *studio
+    healthcheck:
+      test: ["CMD","python","-c","import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz',timeout=3)"]
+      interval: 20s
+      timeout: 6s
+      retries: 3
+  render:
+    <<: *studio
+    command: ["python","-m","studio.worker","render"]
+    healthcheck:
+      test: ["CMD","python","-m","studio.ops","check","render"]
+      interval: 30s
+      timeout: 8s
+      retries: 3
+  capture:
+    <<: *studio
+    command: ["python","-m","studio.worker","capture"]
+    healthcheck:
+      test: ["CMD","python","-m","studio.ops","check","capture"]
+      interval: 15s
+      timeout: 8s
+      retries: 3
+  distribution:
+    <<: *studio
+    command: ["python","-m","studio.worker","distribution"]
+    healthcheck:
+      test: ["CMD","python","-m","studio.ops","check","distribution"]
+      interval: 30s
+      timeout: 8s
+      retries: 3
+  caddy:
+    image: caddy:2-alpine
+    environment:
+      STUDIO_DOMAIN: ${STUDIO_DOMAIN:?Set the owner-controlled hostname}
+    ports: ["80:80","443:443"]
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - certificates:/data
+      - proxy_config:/config
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+volumes:
+  database:
+  media:
+  oauth:
+  certificates:
+  proxy_config:

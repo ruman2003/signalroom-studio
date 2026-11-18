@@ -45,13 +45,31 @@ def discover_streams(authorized_user_ids=(), *, game_id=None):
     if identity.get("client_id") != client:
         raise CaptureError("TWITCH_ACCOUNT_MISMATCH")
     filters = [("game_id", game_id)] if game_id else [("user_id", x) for x in sorted(allowed)]
-    data = _get("api.twitch.tv", "/helix/streams?" + urlencode([("first", "100"), *filters]),
-                {"Authorization": "Bearer " + token, "Client-Id": client})
-    return [{
-        **{k: item.get(k) for k in ("id", "user_id", "user_login", "game_id", "game_name", "title", "viewer_count", "started_at")},
-        "registered_creator": item.get("user_id") in allowed,
-        "provider": "twitch",
-    } for item in data["data"]]
+    data = _get(
+        "api.twitch.tv",
+        "/helix/streams?" + urlencode([("first", "100"), *filters]),
+        {"Authorization": "Bearer " + token, "Client-Id": client},
+    )
+    return [
+        {
+            **{
+                k: item.get(k)
+                for k in (
+                    "id",
+                    "user_id",
+                    "user_login",
+                    "game_id",
+                    "game_name",
+                    "title",
+                    "viewer_count",
+                    "started_at",
+                )
+            },
+            "registered_creator": item.get("user_id") in allowed,
+            "provider": "twitch",
+        }
+        for item in data["data"]
+    ]
 
 
 if __name__ == "__main__":

@@ -27,7 +27,11 @@ class LiveSource:
     rights_version: str = "1"
 
     def __post_init__(self):
-        if not SOURCE_ID.fullmatch(self.source_id) or not isinstance(self.rights_version, str) or not self.rights_version:
+        if (
+            not SOURCE_ID.fullmatch(self.source_id)
+            or not isinstance(self.rights_version, str)
+            or not self.rights_version
+        ):
             raise CaptureError("INVALID_SOURCE_IDENTITY")
         if self.url != f"spool://{self.source_id}":
             _host(self.url)
@@ -41,10 +45,37 @@ def _epoch_dir(path: Path) -> bool:
 
 
 def segment_writer(folder: Path, seconds: int) -> list[str]:
-    return ["ffmpeg", "-hide_banner", "-loglevel", "error", "-nostdin", "-y", "-protocol_whitelist", "pipe",
-            "-f", "mpegts", "-i", "pipe:0", "-map", "0:v:0", "-map", "0:a:0?", "-c", "copy",
-            "-f", "hls", "-hls_time", str(seconds), "-hls_list_size", "3", "-hls_flags", "temp_file",
-            "-hls_segment_filename", str(folder / "%09d.ts"), str(folder / "index.m3u8")]
+    return [
+        "ffmpeg",
+        "-hide_banner",
+        "-loglevel",
+        "error",
+        "-nostdin",
+        "-y",
+        "-protocol_whitelist",
+        "pipe",
+        "-f",
+        "mpegts",
+        "-i",
+        "pipe:0",
+        "-map",
+        "0:v:0",
+        "-map",
+        "0:a:0?",
+        "-c",
+        "copy",
+        "-f",
+        "hls",
+        "-hls_time",
+        str(seconds),
+        "-hls_list_size",
+        "3",
+        "-hls_flags",
+        "temp_file",
+        "-hls_segment_filename",
+        str(folder / "%09d.ts"),
+        str(folder / "index.m3u8"),
+    ]
 
 
 class _Feed:
@@ -61,19 +92,25 @@ class _Feed:
         self.last_error = None
         self.faults = {}
         for target in [self.scan, self.deliver] + ([self.pull] if self.direct else []):
-            thread = threading.Thread(target=self.guarded,args=(target,),name=f"{target.__name__}-{spec.source_id}",daemon=True)
+            thread = threading.Thread(
+                target=self.guarded, args=(target,), name=f"{target.__name__}-{spec.source_id}", daemon=True
+            )
             self.threads.append(thread)
             thread.start()
 
     def guarded(self, target):
-        for attempt in range(1,self.owner.retries+1):
+        for attempt in range(1, self.owner.retries + 1):
             try:
                 target()
                 return
             except Exception as err:
-                state = "WORKER_PARKED" if attempt==self.owner.retries else "WORKER_RETRY"
-                self.faults[target.__name__] = {"state":state,"attempt":attempt,"error":type(err).__name__}
-                if self.stop.wait(min(30,2**attempt)):
+                state = "WORKER_PARKED" if attempt == self.owner.retries else "WORKER_RETRY"
+                self.faults[target.__name__] = {
+                    "state": state,
+                    "attempt": attempt,
+                    "error": type(err).__name__,
+                }
+                if self.stop.wait(min(30, 2**attempt)):
                     return
 
     def incident(self, code):
@@ -135,7 +172,9 @@ class _Feed:
     def deliver(self):
         while not self.stop.is_set():
             batch = self.owner.ledger.next_batch(self.spec, self.owner.window_ms, self.owner.stall)
-            if batch and self.owner.ledger.deliver(batch, self.owner.on_window, lambda: not self.stop.is_set()):
+            if batch and self.owner.ledger.deliver(
+                batch, self.owner.on_window, lambda: not self.stop.is_set()
+            ):
                 continue
             self.stop.wait(self.owner.poll)
 
@@ -149,16 +188,25 @@ class _Feed:
             connected = time.monotonic()
             try:
                 with media_response(self.spec.url) as response:
-                    if response.getheader("Content-Type", "").split(";")[0].lower().strip() not in ("video/mp2t", "application/octet-stream"):
+                    if response.getheader("Content-Type", "").split(";")[0].lower().strip() not in (
+                        "video/mp2t",
+                        "application/octet-stream",
+                    ):
                         raise CaptureError("DIRECT_TS_REQUIRED")
                     if self.stop.is_set():
                         return
                     folder = self.inbox / str(uuid.uuid4())
                     folder.mkdir()
-                    (folder / "grant.json").write_text(json.dumps({"source_id": self.spec.source_id,
-                        "rights_version": self.spec.rights_version}), encoding="utf-8")
-                    args = segment_writer(folder,self.owner.segment_seconds)
-                    with subprocess.Popen(args, stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL) as proc:
+                    (folder / "grant.json").write_text(
+                        json.dumps(
+                            {"source_id": self.spec.source_id, "rights_version": self.spec.rights_version}
+                        ),
+                        encoding="utf-8",
+                    )
+                    args = segment_writer(folder, self.owner.segment_seconds)
+                    with subprocess.Popen(
+                        args, stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL
+                    ) as proc:
                         self.proc = proc
                         self.last_activity = connected
                         try:
@@ -184,7 +232,7 @@ class _Feed:
             if time.monotonic() - connected > 60 and self.last_activity > connected:
                 failures = 0
             failures += 1
-            self.stop.wait(min(60, 2 ** failures) * random.uniform(.85, 1.15))
+            self.stop.wait(min(60, 2**failures) * random.uniform(0.85, 1.15))
         if not self.stop.is_set():
             self.incident("RECORDER_PARKED")
 
@@ -214,7 +262,7 @@ class CaptureSupervisor:
         specs = list(permitted)
         if len({s.source_id for s in specs}) != len(specs):
             raise CaptureError("DUPLICATE_LIVE_SOURCE")
-        desired = {s.source_id: s for s in specs[:self.limit]}
+        desired = {s.source_id: s for s in specs[: self.limit]}
         with self.lock:
             if self.volume_lock.closed:
                 raise CaptureError("RECORDER_CLOSED")
@@ -229,7 +277,7 @@ class CaptureSupervisor:
             for name, spec in desired.items():
                 if name not in self.feeds and len(self.feeds) < self.limit:
                     self.feeds[name] = _Feed(self, spec)
-            return [s.source_id for s in specs[self.limit:]]
+            return [s.source_id for s in specs[self.limit :]]
 
     def health(self):
         rows = {r["source_id"]: r for r in self.ledger.health()}

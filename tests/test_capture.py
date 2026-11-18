@@ -8,7 +8,6 @@ import socket
 import subprocess
 import tempfile
 import threading
-import time
 import unittest
 from unittest.mock import patch
 import uuid
@@ -33,19 +32,34 @@ class SecurityAndDiscovery(unittest.TestCase):
     @patch.dict(os.environ, {"MEDIA_ALLOWED_HOSTS": "media.example"})
     def test_direct_url_policy(self):
         self.assertEqual(_host("https://media.example/stream?sign=test")[1], "media.example")
-        for url in ("http://media.example/file", "https://media.example:8443/f", "https://u@media.example/f",
-                    "https://sub.media.example/f", "https://media.example/f#x", "file:///etc/hosts"):
+        for url in (
+            "http://media.example/file",
+            "https://media.example:8443/f",
+            "https://u@media.example/f",
+            "https://sub.media.example/f",
+            "https://media.example/f#x",
+            "file:///etc/hosts",
+        ):
             with self.subTest(url=url), self.assertRaises(CaptureError):
                 _host(url)
-        with patch("socket.getaddrinfo", return_value=[
-            (socket.AF_INET, socket.SOCK_STREAM, 0, "", ("1.1.1.1", 443)),
-            (socket.AF_INET, socket.SOCK_STREAM, 0, "", ("127.0.0.1", 443)),
-        ]), self.assertRaisesRegex(CaptureError, "NONPUBLIC"):
+        with (
+            patch(
+                "socket.getaddrinfo",
+                return_value=[
+                    (socket.AF_INET, socket.SOCK_STREAM, 0, "", ("1.1.1.1", 443)),
+                    (socket.AF_INET, socket.SOCK_STREAM, 0, "", ("127.0.0.1", 443)),
+                ],
+            ),
+            self.assertRaisesRegex(CaptureError, "NONPUBLIC"),
+        ):
             _addresses("media.example")
 
     @patch.dict(os.environ, {"MEDIA_ALLOWED_HOSTS": "media.example"})
     def test_redirect_rechecks_allowlist_before_dial(self):
-        with patch("studio.capture_net._addresses", return_value=["1.1.1.1"]), patch("studio.capture_net._PinnedTLS") as connect:
+        with (
+            patch("studio.capture_net._addresses", return_value=["1.1.1.1"]),
+            patch("studio.capture_net._PinnedTLS") as connect,
+        ):
             res = connect.return_value.getresponse.return_value
             res.status = 302
             res.getheader.return_value = "https://unlisted.example/video"
@@ -56,13 +70,20 @@ class SecurityAndDiscovery(unittest.TestCase):
 
     @patch.dict(os.environ, {"TWITCH_APP_TOKEN": "local-test", "TWITCH_CLIENT_ID": "client"})
     def test_discovery_separates_creator_registry(self):
-        with patch("studio.capture_discovery._get", side_effect=[
-            {"client_id": "client"}, {"data": [{"user_id": "42", "title": "Data"}, {"user_id": "73"}]},
-        ]) as request:
+        with patch(
+            "studio.capture_discovery._get",
+            side_effect=[
+                {"client_id": "client"},
+                {"data": [{"user_id": "42", "title": "Data"}, {"user_id": "73"}]},
+            ],
+        ) as request:
             found = discover_streams(["42"], game_id="9")
             self.assertEqual([x["registered_creator"] for x in found], [True, False])
             self.assertIn("game_id=9", request.call_args.args[1])
-        with patch("studio.capture_discovery._get", return_value={"client_id": "other"}), self.assertRaisesRegex(CaptureError, "MISMATCH"):
+        with (
+            patch("studio.capture_discovery._get", return_value={"client_id": "other"}),
+            self.assertRaisesRegex(CaptureError, "MISMATCH"),
+        ):
             discover_streams(["42"])
 
     def test_invalid_source_ids(self):
@@ -77,9 +98,35 @@ class RecorderIntegration(unittest.TestCase):
     def setUpClass(cls):
         cls.temp = tempfile.TemporaryDirectory()
         cls.media = Path(cls.temp.name)
-        subprocess.run(["ffmpeg", "-v", "error", "-f", "lavfi", "-i", "testsrc2=size=160x90:rate=10",
-                        "-t", "4", "-c:v", "libx264", "-preset", "ultrafast", "-g", "10", "-sc_threshold", "0",
-                        "-f", "segment", "-segment_time", "1", "-segment_format", "mpegts", str(cls.media / "%09d.ts")], check=True)
+        subprocess.run(
+            [
+                "ffmpeg",
+                "-v",
+                "error",
+                "-f",
+                "lavfi",
+                "-i",
+                "testsrc2=size=160x90:rate=10",
+                "-t",
+                "4",
+                "-c:v",
+                "libx264",
+                "-preset",
+                "ultrafast",
+                "-g",
+                "10",
+                "-sc_threshold",
+                "0",
+                "-f",
+                "segment",
+                "-segment_time",
+                "1",
+                "-segment_format",
+                "mpegts",
+                str(cls.media / "%09d.ts"),
+            ],
+            check=True,
+        )
 
     @classmethod
     def tearDownClass(cls):
@@ -97,7 +144,9 @@ class RecorderIntegration(unittest.TestCase):
     def stage(self, indices, epoch=None, grant="grant-v1"):
         inbox = self.root / "inbox" / self.spec.source_id / (epoch or self.epoch)
         inbox.mkdir(parents=True, exist_ok=True)
-        (inbox / "grant.json").write_text(json.dumps({"source_id": self.spec.source_id, "rights_version": grant}))
+        (inbox / "grant.json").write_text(
+            json.dumps({"source_id": self.spec.source_id, "rights_version": grant})
+        )
         for i in indices:
             shutil.copyfile(self.media / f"{i:09d}.ts", inbox / f"{i:09d}.ts")
         return inbox
@@ -114,8 +163,10 @@ class RecorderIntegration(unittest.TestCase):
         self.assertTrue(all((self.root / row["path"]).is_file() for row in rows))
         ledger = Ledger(self.root)
         observed = []
+
         def receive(src, media, epoch, start, end):
             observed.append((src, float(probe_file(media)["format"]["duration"]), epoch, start, end))
+
         self.assertTrue(ledger.deliver(rows, receive, lambda: True))
         self.assertEqual(observed, [("pilot", 2.0, rows[0]["epoch"], 0, 2000)])
         ledger.cleanup(0)
@@ -130,8 +181,10 @@ class RecorderIntegration(unittest.TestCase):
         ledger = Ledger(self.root)
         folder = self.stage([0, 1])
         ledger.ingest(self.spec, self.epoch, 0, folder / "000000000.ts")
+
         def fail(*_args):
             raise OSError("fake external outage")
+
         attempts = []
         for retry in range(3):
             rows = ledger.next_batch(self.spec, 20000, 0)
@@ -147,16 +200,18 @@ class RecorderIntegration(unittest.TestCase):
 
     def test_supervisor_pause_revoke_and_resume(self):
         received = threading.Event()
+
         def accept(*_args):
             received.set()
-        supervisor = CaptureSupervisor(self.root, accept, window_seconds=1, poll_seconds=.03)
+
+        supervisor = CaptureSupervisor(self.root, accept, window_seconds=1, poll_seconds=0.03)
         folder = self.stage([0], grant="old-grant")
         try:
             supervisor.sync([self.spec])
-            self.assertFalse(received.wait(.2))
+            self.assertFalse(received.wait(0.2))
             self.assertTrue((folder / "000000000.ts").exists())
             supervisor.sync([])
-            self.assertFalse(received.wait(.1))
+            self.assertFalse(received.wait(0.1))
             self.stage([0], str(uuid.uuid4()))
             supervisor.sync([self.spec])
             self.assertTrue(received.wait(5))
@@ -181,10 +236,15 @@ class RecorderIntegration(unittest.TestCase):
         with patch("studio.capture_net.media_response", return_value=contextlib.nullcontext(response)):
             download_url("https://test/source", dest)
         self.assertEqual(dest.read_bytes(), data)
-        for body, headers in [(b"#EXTM3U", {"Content-Type": "application/vnd.apple.mpegurl"}),
-                              (b"bad", {"Content-Type": "video/mp4", "Content-Length": "8"}),
-                              (b"invalid data", {"Content-Type": "video/mp4"})]:
-            with patch("studio.capture_net.media_response", return_value=contextlib.nullcontext(Response(body, **headers))):
+        for body, headers in [
+            (b"#EXTM3U", {"Content-Type": "application/vnd.apple.mpegurl"}),
+            (b"bad", {"Content-Type": "video/mp4", "Content-Length": "8"}),
+            (b"invalid data", {"Content-Type": "video/mp4"}),
+        ]:
+            with patch(
+                "studio.capture_net.media_response",
+                return_value=contextlib.nullcontext(Response(body, **headers)),
+            ):
                 with self.assertRaises(CaptureError):
                     download_url("https://test/source", dest)
             self.assertEqual(dest.read_bytes(), data)
@@ -194,35 +254,42 @@ class RecorderIntegration(unittest.TestCase):
         incoming = self.root / "sender.ts"
         incoming.write_bytes(b"".join(p.read_bytes() for p in sorted(self.media.glob("*.ts"))))
         with incoming.open("rb") as stream:
-            with self.assertRaisesRegex(CaptureError,"INACTIVE_SOURCE_GRANT"):
-                receive(self.root,self.spec,stream,lambda:False)
-            receive(self.root,self.spec,stream,lambda:True,segment_seconds=1)
+            with self.assertRaisesRegex(CaptureError, "INACTIVE_SOURCE_GRANT"):
+                receive(self.root, self.spec, stream, lambda: False)
+            receive(self.root, self.spec, stream, lambda: True, segment_seconds=1)
         sealed = sorted((self.root / "inbox" / "pilot").glob("*/*.ts"))
-        self.assertEqual(len(sealed),4)
-        self.assertTrue(all(probe_file(p)["streams"][0]["codec_name"]=="h264" for p in sealed))
-        self.assertEqual(json.loads((sealed[0].parent/"grant.json").read_text())["rights_version"],"grant-v1")
+        self.assertEqual(len(sealed), 4)
+        self.assertTrue(all(probe_file(p)["streams"][0]["codec_name"] == "h264" for p in sealed))
+        self.assertEqual(
+            json.loads((sealed[0].parent / "grant.json").read_text())["rights_version"], "grant-v1"
+        )
 
     def test_only_one_supervisor_owns_capture_volume(self):
-        sup = CaptureSupervisor(self.root,lambda *_:None)
+        sup = CaptureSupervisor(self.root, lambda *_: None)
         try:
-            with self.assertRaisesRegex(CaptureError,"VOLUME_IN_USE"):
-                CaptureSupervisor(self.root,lambda *_:None)
+            with self.assertRaisesRegex(CaptureError, "VOLUME_IN_USE"):
+                CaptureSupervisor(self.root, lambda *_: None)
         finally:
             sup.close()
-        other = CaptureSupervisor(self.root,lambda *_:None)
+        other = CaptureSupervisor(self.root, lambda *_: None)
         other.close()
 
-    @patch.dict(os.environ,{"MEDIA_ALLOWED_HOSTS":"test.example"})
+    @patch.dict(os.environ, {"MEDIA_ALLOWED_HOSTS": "test.example"})
     def test_direct_live_ts_uses_the_same_callback(self):
-        stream = Response(b"".join(p.read_bytes() for p in sorted(self.media.glob("*.ts"))),**{"Content-Type":"video/mp2t"})
+        stream = Response(
+            b"".join(p.read_bytes() for p in sorted(self.media.glob("*.ts"))),
+            **{"Content-Type": "video/mp2t"},
+        )
         received = threading.Event()
-        spec = LiveSource("direct","https://test.example/live","grant-a")
-        supervisor = CaptureSupervisor(self.root,lambda *a:received.set(),window_seconds=1,poll_seconds=.03)
-        with patch("studio.capture.media_response",return_value=contextlib.nullcontext(stream)) as fetch:
+        spec = LiveSource("direct", "https://test.example/live", "grant-a")
+        supervisor = CaptureSupervisor(
+            self.root, lambda *a: received.set(), window_seconds=1, poll_seconds=0.03
+        )
+        with patch("studio.capture.media_response", return_value=contextlib.nullcontext(stream)) as fetch:
             try:
                 supervisor.sync([spec])
                 self.assertTrue(received.wait(5))
                 fetch.assert_called_with(spec.url)
-                self.assertGreater(supervisor.health()[0]["segments"],0)
+                self.assertGreater(supervisor.health()[0]["segments"], 0)
             finally:
                 supervisor.close()

@@ -1,0 +1,9 @@
+[Unit]
+Description=Signalroom worker watchdog
+After=docker.service
+
+[Service]
+Type=oneshot
+WorkingDirectory=/opt/signalroom
+StateDirectory=signalroom-watchdog
+ExecStart=/bin/sh deploy/watchdog.sh

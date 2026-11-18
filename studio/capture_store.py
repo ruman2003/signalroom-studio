@@ -25,10 +25,12 @@ def exclusive_lock(path, error_code):
     try:
         if os.name == "nt":
             import msvcrt
+
             handle.seek(0)
             msvcrt.locking(handle.fileno(), msvcrt.LK_NBLCK, 1)
         else:
             import fcntl
+
             fcntl.flock(handle.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
     except OSError:
         handle.close()
@@ -72,11 +74,15 @@ class Ledger:
 
     def incident(self, source, code, detail=""):
         with self.db() as db:
-            db.execute("INSERT INTO incident(source,at,code,detail) VALUES (?,?,?,?)", (source, utc(), code, detail))
+            db.execute(
+                "INSERT INTO incident(source,at,code,detail) VALUES (?,?,?,?)", (source, utc(), code, detail)
+            )
 
     def grant_for_epoch(self, source_id, epoch):
         with self.db() as db:
-            row = db.execute("SELECT grant_id FROM segment WHERE source=? AND epoch=? LIMIT 1", (source_id, epoch)).fetchone()
+            row = db.execute(
+                "SELECT grant_id FROM segment WHERE source=? AND epoch=? LIMIT 1", (source_id, epoch)
+            ).fetchone()
         if not row:
             raise CaptureError("UNKNOWN_CAPTURE_EPOCH")
         return row["grant_id"]
@@ -84,8 +90,10 @@ class Ledger:
     def ingest(self, src, upstream: str, seq: int, path: Path):
         # A gateway-owned sealed input is handed off exactly once, including after restart.
         with self.db() as db:
-            prior = db.execute("SELECT sha FROM segment WHERE source=? AND upstream=? AND seq=?",
-                               (src.source_id, upstream, seq)).fetchone()
+            prior = db.execute(
+                "SELECT sha FROM segment WHERE source=? AND upstream=? AND seq=?",
+                (src.source_id, upstream, seq),
+            ).fetchone()
         if prior:
             if checksum(path) != prior["sha"]:
                 raise CaptureError("SEGMENT_ID_COLLISION")
@@ -95,7 +103,11 @@ class Ledger:
             raise CaptureError("SEGMENT_SIZE_LIMIT")
         meta = probe_file(path, "mpegts")
         video = next(s for s in meta["streams"] if s["codec_type"] == "video")
-        if video["codec_name"] not in ("h264", "hevc") or "start_pts" not in video or "duration_ts" not in video:
+        if (
+            video["codec_name"] not in ("h264", "hevc")
+            or "start_pts" not in video
+            or "duration_ts" not in video
+        ):
             raise CaptureError("UNSUPPORTED_LIVE_TIMELINE")
         tb = Fraction(video["time_base"])
         pts = int(video["start_pts"])
@@ -103,7 +115,9 @@ class Ledger:
         duration = round(int(video["duration_ts"]) * tb * 1000)
         if not 0 < duration <= 60000:
             raise CaptureError("SEGMENT_DURATION_LIMIT")
-        spec = json.dumps([(s["codec_type"], s["codec_name"], s.get("width"), s.get("height")) for s in meta["streams"]])
+        spec = json.dumps(
+            [(s["codec_type"], s["codec_name"], s.get("width"), s.get("height")) for s in meta["streams"]]
+        )
         store = self.root / "ring" / src.source_id / upstream
         store.mkdir(parents=True, exist_ok=True)
         final = store / f"{seq:09d}.ts"
@@ -116,10 +130,15 @@ class Ledger:
         if digest != checksum(path):
             raise CaptureError("SEGMENT_ID_COLLISION")
         with self.db() as db:
-            prev = db.execute("SELECT * FROM segment WHERE source=? ORDER BY id DESC LIMIT 1", (src.source_id,)).fetchone()
+            prev = db.execute(
+                "SELECT * FROM segment WHERE source=? ORDER BY id DESC LIMIT 1", (src.source_id,)
+            ).fetchone()
             continuity = prev is not None and (
-                prev["upstream"] == upstream and prev["seq"] + 1 == seq and prev["grant_id"] == src.rights_version
-                and abs(pts_ms - prev["pts_end_ms"]) <= 80 and prev["codec"] == spec
+                prev["upstream"] == upstream
+                and prev["seq"] + 1 == seq
+                and prev["grant_id"] == src.rights_version
+                and abs(pts_ms - prev["pts_end_ms"]) <= 80
+                and prev["codec"] == spec
             )
             if continuity:
                 epoch = prev["epoch"]
@@ -128,25 +147,54 @@ class Ledger:
                 epoch = str(uuid.uuid4())
                 start = 0
                 if prev is not None:
-                    db.execute("INSERT INTO incident(source,at,code,detail) VALUES (?,?,?,?)",
-                               (src.source_id, utc(), "CAPTURE_DISCONTINUITY", f"{prev['epoch']} -> {epoch}"))
-            db.execute("""INSERT INTO segment(source,grant_id,upstream,seq,epoch,start_ms,end_ms,pts,timebase,
+                    db.execute(
+                        "INSERT INTO incident(source,at,code,detail) VALUES (?,?,?,?)",
+                        (src.source_id, utc(), "CAPTURE_DISCONTINUITY", f"{prev['epoch']} -> {epoch}"),
+                    )
+            db.execute(
+                """INSERT INTO segment(source,grant_id,upstream,seq,epoch,start_ms,end_ms,pts,timebase,
                         pts_end_ms,codec,recorded,received,sha,nbytes,path) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
-                       (src.source_id,src.rights_version,upstream,seq,epoch,start,start+duration,pts,str(tb),
-                        pts_ms+duration,spec,utc(),time.time(),digest,final.stat().st_size,str(final.relative_to(self.root))))
+                (
+                    src.source_id,
+                    src.rights_version,
+                    upstream,
+                    seq,
+                    epoch,
+                    start,
+                    start + duration,
+                    pts,
+                    str(tb),
+                    pts_ms + duration,
+                    spec,
+                    utc(),
+                    time.time(),
+                    digest,
+                    final.stat().st_size,
+                    str(final.relative_to(self.root)),
+                ),
+            )
         path.unlink(missing_ok=True)
 
     def next_batch(self, src, window_ms: int, flush_after: int):
         with self.db() as db:
-            records = db.execute("""SELECT * FROM segment WHERE source=? AND grant_id=? AND delivered=0
-                ORDER BY id LIMIT 128""", (src.source_id, src.rights_version)).fetchall()
+            records = db.execute(
+                """SELECT * FROM segment WHERE source=? AND grant_id=? AND delivered=0
+                ORDER BY id LIMIT 128""",
+                (src.source_id, src.rights_version),
+            ).fetchall()
         if not records:
             return []
         with self.db() as db:
-            inflight = db.execute("SELECT end_ms FROM delivery WHERE epoch=? AND start_ms=? AND parked=0",
-                                  (records[0]["epoch"], records[0]["start_ms"])).fetchone()
+            inflight = db.execute(
+                "SELECT end_ms FROM delivery WHERE epoch=? AND start_ms=? AND parked=0",
+                (records[0]["epoch"], records[0]["start_ms"]),
+            ).fetchone()
         if inflight:
-            return [row for row in records if row["epoch"] == records[0]["epoch"] and row["end_ms"] <= inflight["end_ms"]]
+            return [
+                row
+                for row in records
+                if row["epoch"] == records[0]["epoch"] and row["end_ms"] <= inflight["end_ms"]
+            ]
         batch = []
         for row in records:
             if row["epoch"] != records[0]["epoch"]:
@@ -160,8 +208,13 @@ class Ledger:
         first, last = batch[0], batch[-1]
         key = (first["epoch"], first["start_ms"], last["end_ms"])
         with self.db() as db:
-            db.execute("INSERT OR IGNORE INTO delivery(epoch,start_ms,end_ms,source) VALUES(?,?,?,?)", (*key, first["source"]))
-            state = db.execute("SELECT * FROM delivery WHERE epoch=? AND start_ms=? AND end_ms=?", key).fetchone()
+            db.execute(
+                "INSERT OR IGNORE INTO delivery(epoch,start_ms,end_ms,source) VALUES(?,?,?,?)",
+                (*key, first["source"]),
+            )
+            state = db.execute(
+                "SELECT * FROM delivery WHERE epoch=? AND start_ms=? AND end_ms=?", key
+            ).fetchone()
         if state["parked"]:
             return False
         stage = self.root / "windows" / first["epoch"]
@@ -180,10 +233,34 @@ class Ledger:
                             with part.open("rb") as inp:
                                 shutil.copyfileobj(inp, merged)
                     tmp = output.with_suffix(".part.mp4")
-                    subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-nostdin", "-y",
-                                    "-protocol_whitelist", "file", "-f", "mpegts", "-i", str(temp_ts),
-                                    "-map", "0:v:0", "-map", "0:a:0?", "-c", "copy", "-movflags", "+faststart",
-                                    str(tmp)], check=True, capture_output=True, timeout=60)
+                    subprocess.run(
+                        [
+                            "ffmpeg",
+                            "-hide_banner",
+                            "-loglevel",
+                            "error",
+                            "-nostdin",
+                            "-y",
+                            "-protocol_whitelist",
+                            "file",
+                            "-f",
+                            "mpegts",
+                            "-i",
+                            str(temp_ts),
+                            "-map",
+                            "0:v:0",
+                            "-map",
+                            "0:a:0?",
+                            "-c",
+                            "copy",
+                            "-movflags",
+                            "+faststart",
+                            str(tmp),
+                        ],
+                        check=True,
+                        capture_output=True,
+                        timeout=60,
+                    )
                     probe_file(tmp)
                     tmp.replace(output)
                 finally:
@@ -194,11 +271,18 @@ class Ledger:
             on_window(first["source"], output, *key)
         except Exception as err:
             with self.db() as db:
-                db.execute("""UPDATE delivery SET attempts=attempts+1, parked=(attempts>=2)
-                              WHERE epoch=? AND start_ms=? AND end_ms=?""", key)
+                db.execute(
+                    """UPDATE delivery SET attempts=attempts+1, parked=(attempts>=2)
+                              WHERE epoch=? AND start_ms=? AND end_ms=?""",
+                    key,
+                )
                 if state["attempts"] >= 2:
                     db.executemany("UPDATE segment SET delivered=-1 WHERE id=?", [(r["id"],) for r in batch])
-            self.incident(first["source"], "WINDOW_PARKED" if state["attempts"] >= 2 else "WINDOW_RETRY", type(err).__name__)
+            self.incident(
+                first["source"],
+                "WINDOW_PARKED" if state["attempts"] >= 2 else "WINDOW_RETRY",
+                type(err).__name__,
+            )
             return False
         with self.db() as db:
             db.executemany("UPDATE segment SET delivered=1 WHERE id=?", [(r["id"],) for r in batch])
@@ -208,16 +292,22 @@ class Ledger:
     def cleanup(self, ttl: float):
         cutoff = time.time() - ttl
         with self.db() as db:
-            old = db.execute("SELECT id,path FROM segment WHERE delivered=1 AND removed IS NULL AND received<? LIMIT 128", (cutoff,)).fetchall()
+            old = db.execute(
+                "SELECT id,path FROM segment WHERE delivered=1 AND removed IS NULL AND received<? LIMIT 128",
+                (cutoff,),
+            ).fetchall()
             for row in old:
                 (self.root / row["path"]).unlink(missing_ok=True)
                 db.execute("UPDATE segment SET removed=? WHERE id=?", (utc(), row["id"]))
 
     def health(self):
         with self.db() as db:
-            return [dict(r) for r in db.execute("""SELECT source AS source_id,COUNT(*) AS segments, MAX(recorded) AS last_segment_utc,
+            return [
+                dict(r)
+                for r in db.execute("""SELECT source AS source_id,COUNT(*) AS segments, MAX(recorded) AS last_segment_utc,
                 SUM(CASE WHEN removed IS NULL THEN nbytes ELSE 0 END) AS ring_bytes,
                 SUM(CASE WHEN delivered=0 THEN 1 ELSE 0 END) AS pending_segments,
                 SUM(CASE WHEN delivered=-1 THEN 1 ELSE 0 END) AS parked_segments,
                 (SELECT COUNT(*) FROM incident i WHERE i.source=s.source AND code='CAPTURE_DISCONTINUITY') AS discontinuities
-                FROM segment s GROUP BY source""")]
+                FROM segment s GROUP BY source""")
+            ]

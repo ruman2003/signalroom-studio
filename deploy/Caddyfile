@@ -1,0 +1,7 @@
+{$STUDIO_DOMAIN} {
+    encode zstd gzip
+    header Strict-Transport-Security "max-age=31536000"
+    @oauth path /oauth/return
+    respond @oauth "Return to the owner authorization command and enter this complete redirect URL." 200
+    reverse_proxy api:8000
+}

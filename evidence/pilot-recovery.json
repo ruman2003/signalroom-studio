@@ -1,0 +1,26 @@
+{
+  "type": "LOCAL_ENCRYPTED_RESTORE_DRILL",
+  "os": "Windows-11-10.0.26300-SP0",
+  "restic": "restic 0.19.1 compiled with go1.26.4 on windows/amd64",
+  "fixture": "6b04d4eb6b64971ae019122ce9b2c202870a04fe1d91f0084db77edeb707988f",
+  "restored_clip_sha256": "4e51e9f3efa153b3e0f1636bfb1ab53035c8e6975da8ad32ec63f6e1e7e358b2",
+  "snapshot_id": "6d3c7e21c29eae550e398de8158b6778ef5ccd8071d9c99401e8b7425128ad69",
+  "verified_files": 8,
+  "verified": {
+    "databases": [
+      "studio.db",
+      "capture/ledger.sqlite3"
+    ],
+    "job_inputs": 1,
+    "renders": 1,
+    "ring_segments": 1
+  },
+  "job_state": "REVIEW",
+  "restored_video_decode": "passed",
+  "restic_check_read_data": "passed",
+  "wrong_password_rejected": true,
+  "existing_restore_target_rejected": true,
+  "nested_restore_target_rejected": true,
+  "cloud_storage_contacted": false,
+  "elapsed_seconds": 18.084
+}

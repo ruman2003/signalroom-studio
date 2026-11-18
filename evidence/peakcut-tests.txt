@@ -1,0 +1,48 @@
+python tests/run.py
+Upstream revision 1bef2b48385568c26a798f2ef20152d2b0f531dd
+Isolated environment with pinned upstream requirements
+Exit code 0
+
+=== permissions ===
+  56 checks passed
+=== abuse and limits ===
+  40 checks passed
+=== queue under load ===
+  41 checks passed
+=== deleting and bulk actions ===
+  17 checks passed
+=== big uploads in pieces ===
+  19 checks passed
+=== AI services ===
+  26 checks passed
+=== no sign-in, and the AI key from the dashboard ===
+  39 checks passed
+=== Hindi and Urdu captions in Roman letters ===
+  28 checks passed
+=== turning captions off and back on ===
+  16 checks passed
+=== connecting YouTube, Instagram and TikTok ===
+  38 checks passed
+=== the new-version notice ===
+  20 checks passed
+=== no limits by default ===
+  9 checks passed
+=== captions never overlap, stuck clips, sentence endings ===
+  20 checks passed
+=== ad breaks and frozen screens ===
+  8 checks passed
+=== answers that are not quite right ===
+  11 checks passed
+=== knowing which game a stream is ===
+  32 checks passed
+=== finding the facecam in a gaming stream ===
+  32 checks passed
+=== fresh installs: ffmpeg, the speech model, AI errors ===
+  17 checks passed
+=== the storage folder: full drive, open, move ===
+  20 checks passed
+=== security: visitor address, email addresses, Google sign-in, prompts ===
+  21 checks passed
+=== long logs, the machine monitor, failed recordings, admin day totals ===
+  9 checks passed
+All tests passed.

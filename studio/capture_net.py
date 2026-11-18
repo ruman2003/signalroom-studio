@@ -21,7 +21,12 @@ class CaptureError(ValueError):
 
 
 def _host(url: str):
-    if not isinstance(url, str) or len(url) > 4096 or any(ord(c) < 33 or ord(c) > 126 for c in url) or "\\" in url:
+    if (
+        not isinstance(url, str)
+        or len(url) > 4096
+        or any(ord(c) < 33 or ord(c) > 126 for c in url)
+        or "\\" in url
+    ):
         raise CaptureError("INVALID_SOURCE_URL")
     try:
         p = urlsplit(url)
@@ -29,7 +34,14 @@ def _host(url: str):
     except ValueError:
         raise CaptureError("INVALID_SOURCE_URL") from None
     allowed = {v.strip().lower() for v in os.getenv("MEDIA_ALLOWED_HOSTS", "").split(",") if v.strip()}
-    if p.scheme != "https" or not host or p.username is not None or p.password is not None or port not in (None, 443) or p.fragment:
+    if (
+        p.scheme != "https"
+        or not host
+        or p.username is not None
+        or p.password is not None
+        or port not in (None, 443)
+        or p.fragment
+    ):
         raise CaptureError("INVALID_SOURCE_URL")
     if host not in allowed:
         raise CaptureError("HOST_NOT_ALLOWED")
@@ -43,8 +55,18 @@ def _addresses(host: str) -> list[str]:
     except (OSError, ValueError):
         raise CaptureError("SOURCE_DNS_ERROR") from None
     for addr in addresses:
-        if not addr.is_global or addr.is_multicast or (
-            addr.version == 6 and (addr.ipv4_mapped or addr.sixtofour or addr.teredo or addr in ipaddress.ip_network("64:ff9b::/96"))
+        if (
+            not addr.is_global
+            or addr.is_multicast
+            or (
+                addr.version == 6
+                and (
+                    addr.ipv4_mapped
+                    or addr.sixtofour
+                    or addr.teredo
+                    or addr in ipaddress.ip_network("64:ff9b::/96")
+                )
+            )
         ):
             raise CaptureError("NONPUBLIC_SOURCE_ADDRESS")
     if not addresses:
@@ -79,7 +101,11 @@ def media_response(url: str):
         conn = _PinnedTLS(host, address)
         try:
             path = parts.path or "/"
-            conn.request("GET", path + ("?" + parts.query if parts.query else ""), headers={"Accept-Encoding": "identity"})
+            conn.request(
+                "GET",
+                path + ("?" + parts.query if parts.query else ""),
+                headers={"Accept-Encoding": "identity"},
+            )
             response = conn.getresponse()
             if response.status in (301, 302, 303, 307, 308):
                 location = response.getheader("Location")
@@ -102,10 +128,23 @@ def media_response(url: str):
 def probe_file(path: Path, formats: str = "mov,matroska,webm,mpegts") -> dict:
     try:
         run = subprocess.run(
-            ["ffprobe", "-v", "error", "-protocol_whitelist", "file", "-format_whitelist", formats,
-             "-show_entries", "format=duration,format_name,size:stream=index,codec_type,codec_name,width,height,time_base,start_pts,duration_ts,start_time,duration",
-             "-of", "json", str(path.resolve())],
-            capture_output=True, timeout=20, check=True,
+            [
+                "ffprobe",
+                "-v",
+                "error",
+                "-protocol_whitelist",
+                "file",
+                "-format_whitelist",
+                formats,
+                "-show_entries",
+                "format=duration,format_name,size:stream=index,codec_type,codec_name,width,height,time_base,start_pts,duration_ts,start_time,duration",
+                "-of",
+                "json",
+                str(path.resolve()),
+            ],
+            capture_output=True,
+            timeout=20,
+            check=True,
         )
         result = json.loads(run.stdout)
         duration = float(result["format"]["duration"])
@@ -113,7 +152,11 @@ def probe_file(path: Path, formats: str = "mov,matroska,webm,mpegts") -> dict:
         videos = [s for s in streams if s["codec_type"] == "video"]
         if not math.isfinite(duration) or not 0 < duration <= int(os.getenv("MAX_MEDIA_SECONDS", "10800")):
             raise CaptureError("MEDIA_DURATION_LIMIT")
-        if len(videos) != 1 or len(streams) > 8 or not 0 < videos[0]["width"] * videos[0]["height"] <= 4096 * 2304:
+        if (
+            len(videos) != 1
+            or len(streams) > 8
+            or not 0 < videos[0]["width"] * videos[0]["height"] <= 4096 * 2304
+        ):
             raise CaptureError("UNSUPPORTED_STREAM_LAYOUT")
         return result
     except (OSError, subprocess.SubprocessError, KeyError, TypeError, ValueError):
@@ -133,7 +176,14 @@ def download_url(url: str, dest: Path) -> None:
     deadline = time.monotonic() + int(os.getenv("MEDIA_FETCH_TIMEOUT_SECONDS", "300"))
     with media_response(url) as stream:
         media_type = stream.getheader("Content-Type", "").split(";")[0].strip().lower()
-        if media_type not in {"video/mp4", "video/quicktime", "video/webm", "video/x-matroska", "video/mp2t", "application/octet-stream"}:
+        if media_type not in {
+            "video/mp4",
+            "video/quicktime",
+            "video/webm",
+            "video/x-matroska",
+            "video/mp2t",
+            "application/octet-stream",
+        }:
             raise CaptureError("DIRECT_VIDEO_REQUIRED")
         size = stream.getheader("Content-Length")
         if size is not None and (not size.isdecimal() or not 0 < int(size) <= cap):
