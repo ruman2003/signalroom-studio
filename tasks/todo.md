@@ -1,0 +1,5 @@
+- [ ] Render, inspect and test a real fixture
+- [ ] Test end-to-end source, intake, workflow and reviewer actions
+- [ ] Exercise capture and publishing fault paths
+- [ ] Verify dashboard and deployment configuration
+- [ ] Record acceptance evidence and remaining release gates
