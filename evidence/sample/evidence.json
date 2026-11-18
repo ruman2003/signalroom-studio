@@ -1,0 +1,765 @@
+{
+  "video": "clip.mp4",
+  "poster": "cover.jpg",
+  "duration_ms": 11000,
+  "start_ms": 1750,
+  "end_ms": 12750,
+  "hard_qc_passed": true,
+  "title": "Night Run · The coastal checkpoint",
+  "editorial_blocked": false,
+  "evidence": {
+    "schema_version": "media.evidence.v1",
+    "job_id": "pilot-night-run",
+    "source_id": "night-run",
+    "capture_epoch": "file:0",
+    "input_sha256": "6b04d4eb6b64971ae019122ce9b2c202870a04fe1d91f0084db77edeb707988f",
+    "output_sha256": "6f6d11bdb55f75619344d692f0e22221fb7709cfc5b26e8a3e177fa9c9c77ff7",
+    "source_probe": {
+      "width": 960,
+      "height": 540,
+      "duration_ms": 16000,
+      "fps": 24.0,
+      "video_codec": "h264",
+      "audio_codec": "aac",
+      "pixel_format": "yuv420p",
+      "audio_ms": 16000,
+      "video_ms": 16000
+    },
+    "signals": {
+      "sample_fps": 4.0,
+      "timeline": [
+        {
+          "source_ms": 0,
+          "motion": 0.0,
+          "sound_transient": 0.0
+        },
+        {
+          "source_ms": 250,
+          "motion": 0.062,
+          "sound_transient": 0.008
+        },
+        {
+          "source_ms": 500,
+          "motion": 0.0587,
+          "sound_transient": 0.0
+        },
+        {
+          "source_ms": 750,
+          "motion": 0.0902,
+          "sound_transient": 0.0043
+        },
+        {
+          "source_ms": 1000,
+          "motion": 0.0907,
+          "sound_transient": 0.0002
+        },
+        {
+          "source_ms": 1250,
+          "motion": 0.0599,
+          "sound_transient": 0.0076
+        },
+        {
+          "source_ms": 1500,
+          "motion": 0.0668,
+          "sound_transient": 0.0
+        },
+        {
+          "source_ms": 1750,
+          "motion": 0.0633,
+          "sound_transient": 0.0075
+        },
+        {
+          "source_ms": 2000,
+          "motion": 0.0615,
+          "sound_transient": 0.0129
+        },
+        {
+          "source_ms": 2250,
+          "motion": 0.0807,
+          "sound_transient": 0.0
+        },
+        {
+          "source_ms": 2500,
+          "motion": 0.11,
+          "sound_transient": 0.0
+        },
+        {
+          "source_ms": 2750,
+          "motion": 0.0804,
+          "sound_transient": 0.0171
+        },
+        {
+          "source_ms": 3000,
+          "motion": 0.0264,
+          "sound_transient": 0.0
+        },
+        {
+          "source_ms": 3250,
+          "motion": 0.0405,
+          "sound_transient": 0.0
+        },
+        {
+          "source_ms": 3500,
+          "motion": 0.0447,
+          "sound_transient": 0.0
+        },
+        {
+          "source_ms": 3750,
+          "motion": 0.037,
+          "sound_transient": 0.0067
+        },
+        {
+          "source_ms": 4000,
+          "motion": 0.0441,
+          "sound_transient": 0.0001
+        },
+        {
+          "source_ms": 4250,
+          "motion": 0.0762,
+          "sound_transient": 0.01
+        },
+        {
+          "source_ms": 4500,
+          "motion": 0.0849,
+          "sound_transient": 0.0
+        },
+        {
+          "source_ms": 4750,
+          "motion": 0.0722,
+          "sound_transient": 0.0107
+        },
+        {
+          "source_ms": 5000,
+          "motion": 0.076,
+          "sound_transient": 0.0
+        },
+        {
+          "source_ms": 5250,
+          "motion": 0.1031,
+          "sound_transient": 0.02
+        },
+        {
+          "source_ms": 5500,
+          "motion": 0.0859,
+          "sound_transient": 0.0004
+        },
+        {
+          "source_ms": 5750,
+          "motion": 0.0691,
+          "sound_transient": 0.0
+        },
+        {
+          "source_ms": 6000,
+          "motion": 0.0709,
+          "sound_transient": 0.0
+        },
+        {
+          "source_ms": 6250,
+          "motion": 0.1007,
+          "sound_transient": 0.0099
+        },
+        {
+          "source_ms": 6500,
+          "motion": 0.099,
+          "sound_transient": 0.0
+        },
+        {
+          "source_ms": 6750,
+          "motion": 0.1087,
+          "sound_transient": 0.0045
+        },
+        {
+          "source_ms": 7000,
+          "motion": 0.1358,
+          "sound_transient": 0.0
+        },
+        {
+          "source_ms": 7250,
+          "motion": 0.1357,
+          "sound_transient": 0.0075
+        },
+        {
+          "source_ms": 7500,
+          "motion": 0.1314,
+          "sound_transient": 0.0
+        },
+        {
+          "source_ms": 7750,
+          "motion": 0.1579,
+          "sound_transient": 0.0
+        },
+        {
+          "source_ms": 8000,
+          "motion": 0.2399,
+          "sound_transient": 0.0026
+        },
+        {
+          "source_ms": 8250,
+          "motion": 0.5088,
+          "sound_transient": 0.0
+        },
+        {
+          "source_ms": 8500,
+          "motion": 0.4118,
+          "sound_transient": 0.0084
+        },
+        {
+          "source_ms": 8750,
+          "motion": 0.1162,
+          "sound_transient": 0.0
+        },
+        {
+          "source_ms": 9000,
+          "motion": 0.116,
+          "sound_transient": 0.0047
+        },
+        {
+          "source_ms": 9250,
+          "motion": 0.0877,
+          "sound_transient": 0.0033
+        },
+        {
+          "source_ms": 9500,
+          "motion": 0.0616,
+          "sound_transient": 0.0
+        },
+        {
+          "source_ms": 9750,
+          "motion": 0.0799,
+          "sound_transient": 0.0
+        },
+        {
+          "source_ms": 10000,
+          "motion": 0.0726,
+          "sound_transient": 0.0018
+        },
+        {
+          "source_ms": 10250,
+          "motion": 0.0621,
+          "sound_transient": 0.0065
+        },
+        {
+          "source_ms": 10500,
+          "motion": 0.0804,
+          "sound_transient": 0.0
+        },
+        {
+          "source_ms": 10750,
+          "motion": 0.0891,
+          "sound_transient": 0.0
+        },
+        {
+          "source_ms": 11000,
+          "motion": 0.0745,
+          "sound_transient": 0.0
+        },
+        {
+          "source_ms": 11250,
+          "motion": 0.0396,
+          "sound_transient": 0.014
+        },
+        {
+          "source_ms": 11500,
+          "motion": 0.0331,
+          "sound_transient": 0.0
+        },
+        {
+          "source_ms": 11750,
+          "motion": 0.0452,
+          "sound_transient": 0.0
+        },
+        {
+          "source_ms": 12000,
+          "motion": 0.0795,
+          "sound_transient": 0.0
+        },
+        {
+          "source_ms": 12250,
+          "motion": 0.0902,
+          "sound_transient": 0.0166
+        },
+        {
+          "source_ms": 12500,
+          "motion": 0.0915,
+          "sound_transient": 0.0
+        },
+        {
+          "source_ms": 12750,
+          "motion": 0.0787,
+          "sound_transient": 0.0
+        },
+        {
+          "source_ms": 13000,
+          "motion": 0.0625,
+          "sound_transient": 0.0093
+        },
+        {
+          "source_ms": 13250,
+          "motion": 0.0688,
+          "sound_transient": 0.0
+        },
+        {
+          "source_ms": 13500,
+          "motion": 0.064,
+          "sound_transient": 0.0085
+        },
+        {
+          "source_ms": 13750,
+          "motion": 0.0882,
+          "sound_transient": 0.0
+        },
+        {
+          "source_ms": 14000,
+          "motion": 0.0944,
+          "sound_transient": 0.0
+        },
+        {
+          "source_ms": 14250,
+          "motion": 0.0991,
+          "sound_transient": 0.0
+        },
+        {
+          "source_ms": 14500,
+          "motion": 0.1156,
+          "sound_transient": 0.0163
+        },
+        {
+          "source_ms": 14750,
+          "motion": 0.0901,
+          "sound_transient": 0.0386
+        },
+        {
+          "source_ms": 15000,
+          "motion": 0.0504,
+          "sound_transient": 0.0
+        },
+        {
+          "source_ms": 15250,
+          "motion": 0.0431,
+          "sound_transient": 0.0
+        },
+        {
+          "source_ms": 15500,
+          "motion": 0.0763,
+          "sound_transient": 0.0
+        },
+        {
+          "source_ms": 15750,
+          "motion": 0.0775,
+          "sound_transient": 0.0
+        }
+      ],
+      "peak_ms": 8250,
+      "chat_context": [],
+      "semantic_cues_ms": [],
+      "ranked_peak_ms": [
+        8250
+      ],
+      "available": [
+        "visual_motion",
+        "sound_transient"
+      ],
+      "unavailable": [
+        "chat",
+        "ocr",
+        "face_expression"
+      ],
+      "threshold_version": "motion-audio-chat.v2"
+    },
+    "story": {
+      "start_ms": 1750,
+      "end_ms": 12750,
+      "peak_ms": 8250,
+      "rationale": "Continuous chronological context around the strongest observed change. Candidate beat labels require editorial review.",
+      "beats": {
+        "context_start": 1750,
+        "onset": 4220,
+        "build_up": 6430,
+        "peak": 8250,
+        "resolution": 10275,
+        "reaction": 11985,
+        "context_end": 12750
+      },
+      "event_type": "visual_change",
+      "cut_log": [
+        {
+          "operation": "trim",
+          "before": [
+            0,
+            16000
+          ],
+          "after": [
+            1750,
+            12750
+          ],
+          "reason": "Preserve both approach and aftermath; no internal silence cuts"
+        }
+      ]
+    },
+    "spatial": {
+      "layout": "dual_view",
+      "focus": [
+        {
+          "time_ms": 0,
+          "x": 0.5
+        },
+        {
+          "time_ms": 1000,
+          "x": 0.5158
+        },
+        {
+          "time_ms": 2000,
+          "x": 0.548
+        },
+        {
+          "time_ms": 3000,
+          "x": 0.5482
+        },
+        {
+          "time_ms": 4000,
+          "x": 0.5111
+        },
+        {
+          "time_ms": 5000,
+          "x": 0.4788
+        },
+        {
+          "time_ms": 6000,
+          "x": 0.4369
+        },
+        {
+          "time_ms": 7000,
+          "x": 0.4101
+        },
+        {
+          "time_ms": 8000,
+          "x": 0.4738
+        },
+        {
+          "time_ms": 9000,
+          "x": 0.4656
+        },
+        {
+          "time_ms": 10000,
+          "x": 0.4143
+        }
+      ],
+      "protected": [],
+      "explanation": "Use motion-weighted tracking above a synchronized full-width view of the gameplay and HUD.",
+      "conflicts": []
+    },
+    "source_to_output_time_map": [
+      {
+        "source_start_ms": 1750,
+        "source_end_ms": 12750,
+        "output_start_ms": 0,
+        "output_end_ms": 11000,
+        "rate": 1.0,
+        "policy": "source-time.v2",
+        "epoch_start_ms": 1750,
+        "epoch_end_ms": 12750
+      }
+    ],
+    "effect_decision": "Chronological timing preserves the source",
+    "capture_offset_ms": 0,
+    "captions": {
+      "source": "unavailable",
+      "file": "captions.srt",
+      "burned": false,
+      "cues": [],
+      "burn_status": "SIDECAR",
+      "review_status": "NO_CAPTION_EVIDENCE"
+    },
+    "revisions": [
+      {
+        "attempt": 1,
+        "layout": "dual_view",
+        "hard_qc": {
+          "schema_version": "hard_qc.v1",
+          "passed": true,
+          "defects": [],
+          "editorial_status": "HUMAN_REVIEW_REQUIRED",
+          "sampled_frame_pairs": 132,
+          "sample_fps": 12,
+          "pixel_mae": 0.373,
+          "pixel_mae_p95": 0.395,
+          "audio_offset_ms": 0,
+          "action_view_mae_p95": 3.462,
+          "downsampled_audio_peak": 0.1973,
+          "loudness": {
+            "integrated_lufs": -22.33,
+            "true_peak_dbtp": -14.1
+          },
+          "probe": {
+            "width": 1080,
+            "height": 1920,
+            "duration_ms": 11000,
+            "fps": 24.0,
+            "video_codec": "h264",
+            "audio_codec": "aac",
+            "pixel_format": "yuv420p",
+            "audio_ms": 11000,
+            "video_ms": 11000
+          }
+        },
+        "supervisor": {
+          "status": "HUMAN_REVIEW_REQUIRED",
+          "reason": "INDEPENDENT_MODEL_NOT_CONFIGURED"
+        }
+      }
+    ],
+    "hard_qc": {
+      "schema_version": "hard_qc.v1",
+      "passed": true,
+      "defects": [],
+      "editorial_status": "HUMAN_REVIEW_REQUIRED",
+      "sampled_frame_pairs": 132,
+      "sample_fps": 12,
+      "pixel_mae": 0.373,
+      "pixel_mae_p95": 0.395,
+      "audio_offset_ms": 0,
+      "action_view_mae_p95": 3.462,
+      "downsampled_audio_peak": 0.1973,
+      "loudness": {
+        "integrated_lufs": -22.33,
+        "true_peak_dbtp": -14.1
+      },
+      "probe": {
+        "width": 1080,
+        "height": 1920,
+        "duration_ms": 11000,
+        "fps": 24.0,
+        "video_codec": "h264",
+        "audio_codec": "aac",
+        "pixel_format": "yuv420p",
+        "audio_ms": 11000,
+        "video_ms": 11000
+      }
+    },
+    "supervisor": {
+      "status": "HUMAN_REVIEW_REQUIRED",
+      "reason": "INDEPENDENT_MODEL_NOT_CONFIGURED"
+    },
+    "unresolved_editorial_defects": [],
+    "editorial_review": "HUMAN_REVIEW_REQUIRED",
+    "cover": {
+      "file": "cover.jpg",
+      "source_ms": 8250
+    },
+    "copy": {
+      "title": "Night Run · The coastal checkpoint",
+      "hooks": [
+        "Watch the lane change before the checkpoint",
+        "From the approach to the open road",
+        "Where would you start the turn?"
+      ],
+      "caption": "The driver changes lanes on the approach to the coastal checkpoint.",
+      "hashtags": [
+        "#NightRun",
+        "#DrivingSimulator"
+      ],
+      "claim_evidence": [
+        "SHA-256 matched the project-generated driving recording",
+        "fixtures/generate_night_run.py",
+        "source_ms=8250"
+      ],
+      "status": "DRAFT"
+    },
+    "created_at_utc": "2026-11-18T11:26:04.764783+00:00",
+    "elapsed_ms": 16177,
+    "agent_receipts": [
+      {
+        "schema_version": "role.evidence.v1",
+        "agent_id": "A02",
+        "artifact_id": "9c9225711fa8f52ba245b33e6c4faba897526cc5a64c325e128dca087e4412e3",
+        "job_id": "pilot-night-run",
+        "source_id": "night-run",
+        "capture_epoch": "file:0",
+        "source_time_ms": 8250,
+        "input_sha256": "6b04d4eb6b64971ae019122ce9b2c202870a04fe1d91f0084db77edeb707988f",
+        "provider": "local",
+        "model": "deterministic",
+        "version": "scout-motion-sound.v1",
+        "prompt_hash": null,
+        "policy_sha256": "65b6831b083d372eba6a8b4fde45e614275759a383d52cfd709baa796d0e55ff",
+        "evidence_refs": [
+          "9c9225711fa8f52ba245b33e6c4faba897526cc5a64c325e128dca087e4412e3"
+        ],
+        "decision": "candidate",
+        "confidence_or_uncertainty": "uncalibrated; manual editorial confirmation required",
+        "reason_codes": [
+          "MULTISIGNAL_UNION"
+        ],
+        "cost_estimate": 0.0,
+        "actual_cost": 0.0,
+        "cost_unit": "external_inference_usd",
+        "duration_ms": 626,
+        "attempt": 1,
+        "parent_artifact_ids": [],
+        "created_at_utc": "2026-11-18T11:26:04.765169+00:00"
+      },
+      {
+        "schema_version": "role.evidence.v1",
+        "agent_id": "A03",
+        "artifact_id": "2eea3794eacadc3aa695020f8d5356403d65a224d861d6abbb7cfc4cc7e7975c",
+        "job_id": "pilot-night-run",
+        "source_id": "night-run",
+        "capture_epoch": "file:0",
+        "source_time_ms": 8250,
+        "input_sha256": "6b04d4eb6b64971ae019122ce9b2c202870a04fe1d91f0084db77edeb707988f",
+        "provider": "local",
+        "model": "deterministic",
+        "version": "local-demux.v1",
+        "prompt_hash": null,
+        "policy_sha256": "25365776b3a33d81ee7f4b524020b774f7dd2759e7e7b15b17264b01bff5a365",
+        "evidence_refs": [
+          "2eea3794eacadc3aa695020f8d5356403d65a224d861d6abbb7cfc4cc7e7975c"
+        ],
+        "decision": "observed",
+        "confidence_or_uncertainty": "uncalibrated; manual editorial confirmation required",
+        "reason_codes": [
+          "PROBED_CONTAINER"
+        ],
+        "cost_estimate": 0.0,
+        "actual_cost": 0.0,
+        "cost_unit": "external_inference_usd",
+        "duration_ms": 85,
+        "attempt": 1,
+        "parent_artifact_ids": [],
+        "created_at_utc": "2026-11-18T11:26:04.765249+00:00"
+      },
+      {
+        "schema_version": "role.evidence.v1",
+        "agent_id": "A04",
+        "artifact_id": "d24b3fa23de7b9b968dc356b60a3663852fd5abfa024486f2232699eae54fb0c",
+        "job_id": "pilot-night-run",
+        "source_id": "night-run",
+        "capture_epoch": "file:0",
+        "source_time_ms": 8250,
+        "input_sha256": "6b04d4eb6b64971ae019122ce9b2c202870a04fe1d91f0084db77edeb707988f",
+        "provider": "local",
+        "model": "deterministic",
+        "version": "chronological-boundaries.v1",
+        "prompt_hash": null,
+        "policy_sha256": "940179e52de96086699c1f86b527e5cae3299c7fcf785ed095f3d4acd63cd86e",
+        "evidence_refs": [
+          "d24b3fa23de7b9b968dc356b60a3663852fd5abfa024486f2232699eae54fb0c"
+        ],
+        "decision": "proposed",
+        "confidence_or_uncertainty": "uncalibrated; manual editorial confirmation required",
+        "reason_codes": [
+          "PRESERVE_CONTEXT"
+        ],
+        "cost_estimate": 0.0,
+        "actual_cost": 0.0,
+        "cost_unit": "external_inference_usd",
+        "duration_ms": 0,
+        "attempt": 1,
+        "parent_artifact_ids": [
+          "9c9225711fa8f52ba245b33e6c4faba897526cc5a64c325e128dca087e4412e3",
+          "2eea3794eacadc3aa695020f8d5356403d65a224d861d6abbb7cfc4cc7e7975c"
+        ],
+        "created_at_utc": "2026-11-18T11:26:04.765345+00:00"
+      },
+      {
+        "schema_version": "role.evidence.v1",
+        "agent_id": "A05",
+        "artifact_id": "5e863b641d423ed808557bc02a531fb3df01288f964732de23d7dd3cabdea54b",
+        "job_id": "pilot-night-run",
+        "source_id": "night-run",
+        "capture_epoch": "file:0",
+        "source_time_ms": 8250,
+        "input_sha256": "6b04d4eb6b64971ae019122ce9b2c202870a04fe1d91f0084db77edeb707988f",
+        "provider": "local",
+        "model": "deterministic",
+        "version": "focus-hud.v1",
+        "prompt_hash": null,
+        "policy_sha256": "94930d3cff2de928e5bd5260ccc6585dec408b3cab3fed9389a21ddc2e15e41f",
+        "evidence_refs": [
+          "5e863b641d423ed808557bc02a531fb3df01288f964732de23d7dd3cabdea54b"
+        ],
+        "decision": "resolved",
+        "confidence_or_uncertainty": "uncalibrated; manual editorial confirmation required",
+        "reason_codes": [
+          "PROTECTED_REGIONS_FIRST"
+        ],
+        "cost_estimate": 0.0,
+        "actual_cost": 0.0,
+        "cost_unit": "external_inference_usd",
+        "duration_ms": 311,
+        "attempt": 1,
+        "parent_artifact_ids": [
+          "d24b3fa23de7b9b968dc356b60a3663852fd5abfa024486f2232699eae54fb0c"
+        ],
+        "created_at_utc": "2026-11-18T11:26:04.765422+00:00"
+      },
+      {
+        "schema_version": "role.evidence.v1",
+        "agent_id": "A06",
+        "artifact_id": "9d03f21416ccaeb2c878870aa8d965eceb0aa462fb434bc5dbce20b2c7f63b2a",
+        "job_id": "pilot-night-run",
+        "source_id": "night-run",
+        "capture_epoch": "file:0",
+        "source_time_ms": 8250,
+        "input_sha256": "6b04d4eb6b64971ae019122ce9b2c202870a04fe1d91f0084db77edeb707988f",
+        "provider": "local",
+        "model": "deterministic",
+        "version": "independent-pixel-audio.v1",
+        "prompt_hash": null,
+        "policy_sha256": "aa21988435189551272cc7b9a662efc9b9f268bef6af4ad08d30c1bc9ba16fb9",
+        "evidence_refs": [
+          "9d03f21416ccaeb2c878870aa8d965eceb0aa462fb434bc5dbce20b2c7f63b2a"
+        ],
+        "decision": "human_review",
+        "confidence_or_uncertainty": "uncalibrated; manual editorial confirmation required",
+        "reason_codes": [
+          "EDITORIAL_REVIEW_REQUIRED"
+        ],
+        "cost_estimate": 0.0,
+        "actual_cost": 0.0,
+        "cost_unit": "external_inference_usd",
+        "duration_ms": 7325,
+        "attempt": 1,
+        "parent_artifact_ids": [
+          "d24b3fa23de7b9b968dc356b60a3663852fd5abfa024486f2232699eae54fb0c",
+          "5e863b641d423ed808557bc02a531fb3df01288f964732de23d7dd3cabdea54b"
+        ],
+        "created_at_utc": "2026-11-18T11:26:04.765500+00:00"
+      },
+      {
+        "schema_version": "role.evidence.v1",
+        "agent_id": "A07",
+        "artifact_id": "1b60a15110f9dacc60b3c4f23eede074e7c284f9d8f76910f30965275b3c1999",
+        "job_id": "pilot-night-run",
+        "source_id": "night-run",
+        "capture_epoch": "file:0",
+        "source_time_ms": 8250,
+        "input_sha256": "6b04d4eb6b64971ae019122ce9b2c202870a04fe1d91f0084db77edeb707988f",
+        "provider": "local",
+        "model": "deterministic",
+        "version": "grounded-copy.v1",
+        "prompt_hash": null,
+        "policy_sha256": "ba87456415c166ed858f12b4a8feb8da8245554c4ddb06275d63bdb4f239023c",
+        "evidence_refs": [
+          "1b60a15110f9dacc60b3c4f23eede074e7c284f9d8f76910f30965275b3c1999"
+        ],
+        "decision": "draft",
+        "confidence_or_uncertainty": "uncalibrated; manual editorial confirmation required",
+        "reason_codes": [
+          "SOURCE_LINKED_CLAIMS"
+        ],
+        "cost_estimate": 0.0,
+        "actual_cost": 0.0,
+        "cost_unit": "external_inference_usd",
+        "duration_ms": 0,
+        "attempt": 1,
+        "parent_artifact_ids": [
+          "9c9225711fa8f52ba245b33e6c4faba897526cc5a64c325e128dca087e4412e3",
+          "2eea3794eacadc3aa695020f8d5356403d65a224d861d6abbb7cfc4cc7e7975c",
+          "9d03f21416ccaeb2c878870aa8d965eceb0aa462fb434bc5dbce20b2c7f63b2a"
+        ],
+        "created_at_utc": "2026-11-18T11:26:04.765652+00:00"
+      }
+    ]
+  }
+}

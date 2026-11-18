@@ -1,0 +1,173 @@
+{
+  "source": "original eSpeak NG synthetic speech",
+  "model_sha256": "3e305921506d8872816023e4c273e75d2419fb89b24da97b4fe7bce14170d671",
+  "model_identifier": "Systran/faster-whisper-small",
+  "language_setting": "known fixture language",
+  "device": "cpu",
+  "compute_type": "int8",
+  "faster_whisper_version": "1.2.1",
+  "samples": [
+    {
+      "language": "en-us",
+      "reference": "Watch the car turn left before the bridge.",
+      "generator_onsets": [
+        {
+          "text": "Watch",
+          "start_ms": 0
+        },
+        {
+          "text": "the",
+          "start_ms": 371
+        },
+        {
+          "text": "car",
+          "start_ms": 497
+        },
+        {
+          "text": "turn",
+          "start_ms": 805
+        },
+        {
+          "text": "left",
+          "start_ms": 1153
+        },
+        {
+          "text": "before",
+          "start_ms": 1503
+        },
+        {
+          "text": "the",
+          "start_ms": 1893
+        },
+        {
+          "text": "bridge",
+          "start_ms": 2021
+        }
+      ],
+      "asr_cues": [
+        {
+          "start_ms": 0,
+          "end_ms": 280,
+          "text": "Watch"
+        },
+        {
+          "start_ms": 280,
+          "end_ms": 520,
+          "text": "the"
+        },
+        {
+          "start_ms": 780,
+          "end_ms": 1100,
+          "text": "turn"
+        },
+        {
+          "start_ms": 1100,
+          "end_ms": 1420,
+          "text": "left"
+        },
+        {
+          "start_ms": 1420,
+          "end_ms": 1760,
+          "text": "before"
+        },
+        {
+          "start_ms": 1760,
+          "end_ms": 2040,
+          "text": "the"
+        },
+        {
+          "start_ms": 2040,
+          "end_ms": 2280,
+          "text": "bridge."
+        }
+      ],
+      "normalized_reference_words": 8,
+      "edits": 1,
+      "wer": 0.125,
+      "asr_elapsed_ms": 6595,
+      "matched_word_onset_errors_ms": [
+        0,
+        91,
+        25,
+        53,
+        83,
+        133,
+        19
+      ]
+    },
+    {
+      "language": "hi",
+      "reference": "गाड़ी पुल से पहले बाईं तरफ मुड़ती है।",
+      "generator_onsets": [
+        {
+          "text": "गाड़ी",
+          "start_ms": 0
+        },
+        {
+          "text": "पुल",
+          "start_ms": 308
+        },
+        {
+          "text": "से",
+          "start_ms": 589
+        },
+        {
+          "text": "पहले",
+          "start_ms": 821
+        },
+        {
+          "text": "बाईं",
+          "start_ms": 1319
+        },
+        {
+          "text": "तरफ",
+          "start_ms": 1736
+        },
+        {
+          "text": "मुड़ती",
+          "start_ms": 2193
+        },
+        {
+          "text": "है",
+          "start_ms": 2643
+        }
+      ],
+      "asr_cues": [
+        {
+          "start_ms": 320,
+          "end_ms": 600,
+          "text": "पुल"
+        },
+        {
+          "start_ms": 600,
+          "end_ms": 880,
+          "text": "से"
+        },
+        {
+          "start_ms": 880,
+          "end_ms": 1300,
+          "text": "पफले"
+        },
+        {
+          "start_ms": 2120,
+          "end_ms": 2660,
+          "text": "मुर्ठी"
+        },
+        {
+          "start_ms": 2660,
+          "end_ms": 2880,
+          "text": "है"
+        }
+      ],
+      "normalized_reference_words": 8,
+      "edits": 5,
+      "wer": 0.625,
+      "asr_elapsed_ms": 10469,
+      "matched_word_onset_errors_ms": [
+        12,
+        11,
+        17
+      ]
+    }
+  ]
+}

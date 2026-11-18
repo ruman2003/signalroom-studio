@@ -1,0 +1,130 @@
+{
+  "source": "original eSpeak NG synthetic speech",
+  "model_sha256": "dcb76c6586fc06cbdac6dd21f14cfd129cc4cdd9dce19bf4ffa62e59cbe6e6d1",
+  "model_identifier": "Systran/faster-whisper-tiny",
+  "language_setting": "auto",
+  "device": "cpu",
+  "compute_type": "int8",
+  "faster_whisper_version": "1.2.1",
+  "samples": [
+    {
+      "language": "en-us",
+      "reference": "Watch the car turn left before the bridge.",
+      "generator_onsets": [
+        {
+          "text": "Watch",
+          "start_ms": 0
+        },
+        {
+          "text": "the",
+          "start_ms": 371
+        },
+        {
+          "text": "car",
+          "start_ms": 497
+        },
+        {
+          "text": "turn",
+          "start_ms": 805
+        },
+        {
+          "text": "left",
+          "start_ms": 1153
+        },
+        {
+          "text": "before",
+          "start_ms": 1503
+        },
+        {
+          "text": "the",
+          "start_ms": 1893
+        },
+        {
+          "text": "bridge",
+          "start_ms": 2021
+        }
+      ],
+      "asr_cues": [
+        {
+          "start_ms": 0,
+          "end_ms": 400,
+          "text": "Watch"
+        },
+        {
+          "start_ms": 400,
+          "end_ms": 680,
+          "text": "the"
+        },
+        {
+          "start_ms": 680,
+          "end_ms": 1120,
+          "text": "cartoon"
+        },
+        {
+          "start_ms": 1120,
+          "end_ms": 1500,
+          "text": "left"
+        },
+        {
+          "start_ms": 1500,
+          "end_ms": 1900,
+          "text": "before"
+        }
+      ],
+      "normalized_reference_words": 8,
+      "edits": 4,
+      "wer": 0.5,
+      "asr_elapsed_ms": 2465,
+      "matched_word_onset_errors_ms": [
+        0,
+        29,
+        33,
+        3
+      ]
+    },
+    {
+      "language": "hi",
+      "reference": "गाड़ी पुल से पहले बाईं तरफ मुड़ती है।",
+      "generator_onsets": [
+        {
+          "text": "गाड़ी",
+          "start_ms": 0
+        },
+        {
+          "text": "पुल",
+          "start_ms": 308
+        },
+        {
+          "text": "से",
+          "start_ms": 589
+        },
+        {
+          "text": "पहले",
+          "start_ms": 821
+        },
+        {
+          "text": "बाईं",
+          "start_ms": 1319
+        },
+        {
+          "text": "तरफ",
+          "start_ms": 1736
+        },
+        {
+          "text": "मुड़ती",
+          "start_ms": 2193
+        },
+        {
+          "text": "है",
+          "start_ms": 2643
+        }
+      ],
+      "asr_cues": [],
+      "normalized_reference_words": 8,
+      "edits": 8,
+      "wer": 1.0,
+      "asr_elapsed_ms": 7778,
+      "matched_word_onset_errors_ms": []
+    }
+  ]
+}
