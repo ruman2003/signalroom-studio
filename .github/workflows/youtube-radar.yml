@@ -1,0 +1,35 @@
+name: GTA VI YouTube discovery
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 * * * *'
+permissions:
+  contents: read
+concurrency:
+  group: youtube-discovery
+  cancel-in-progress: false
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install httpx==0.28.1
+      - uses: actions/cache/restore@v4
+        with:
+          path: var/youtube-radar.json
+          key: radar-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: radar-v1-
+      - run: python -m studio.youtube_radar
+      - uses: actions/upload-artifact@v4
+        with:
+          name: youtube-ranked-links
+          path: var/youtube-radar.json
+          retention-days: 7
+      - uses: actions/cache/save@v4
+        with:
+          path: var/youtube-radar.json
+          key: radar-v1-${{ github.run_id }}-${{ github.run_attempt }}

@@ -415,6 +415,12 @@ def capture_loop(stop):
 
 def service(kind, stop):
     db.initialize()
+    if kind == "distribution":
+        from .youtube_radar import monitor
+
+        threading.Thread(
+            target=monitor, args=(stop,), daemon=True, name="public-youtube-discovery"
+        ).start()
     while not stop.is_set():
         try:
             db.heartbeat(kind, {"free_bytes": shutil.disk_usage(db.DATA).free})

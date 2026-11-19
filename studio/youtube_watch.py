@@ -158,8 +158,14 @@ def scan_once(transport=request):
 
 @router.get("")
 def catalog():
+    import json
+
+    radar_path = db.DATA / "youtube-radar.json"
     with db.engine.connect() as c:
         return {
+            "radar": json.loads(radar_path.read_text(encoding="utf-8"))
+            if radar_path.exists()
+            else None,
             "configured": bool(os.getenv("YOUTUBE_DATA_API_KEY")),
             "scans": db.rows(
                 c, "SELECT kind,status,next_poll FROM youtube_scans ORDER BY kind"
@@ -218,7 +224,9 @@ def archive_once(fetch=download_url):
         item = db.one(
             c,
             """SELECT a.*,y.title FROM archive_links a JOIN youtube_catalog y ON y.video_id=a.video_id
-                   WHERE state IN ('QUEUED','WORKING') AND until_ts<:t ORDER BY attempts LIMIT 1"""
+                   WHERE state IN ('QUEUED','WORKING') AND until_ts<:t ORDER BY attempts,
+                   COALESCE((SELECT score FROM youtube_priorities p WHERE p.video_id=a.video_id),0) DESC,
+                   a.video_id LIMIT 1"""
             + suffix,
             t=db.now(),
         )
@@ -241,7 +249,7 @@ def archive_once(fetch=download_url):
             raise ValueError("Source grant changed")
         if item["attempts"] >= 3:
             raise ValueError("Archive retry limit")
-        fetch(src["locator"], path)
+        fetch(src["locator"].replace("{video_id}", item["video_id"]), path)
         job = db.import_file(
             path,
             src["id"],

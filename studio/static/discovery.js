@@ -64,6 +64,15 @@ export async function mount(root, offset=0) {
   for (const m of d.marks) {const row=el("p",m.disposition+" · "+fmt(m.peak_ms)+" · "+m.observation+" "); marks.append(row); if(!m.draft_id) action(row,"Create draft",async()=>{await api("discovery-index/marks/"+m.id+"/draft",{});await rerun();});}
   for(const p of d.pending){const row=el("p",p.title+" · "+(p.state||"Awaiting index")+" "); marks.append(row);action(row,"Index original",async()=>{await api("discovery-index/backfill/"+p.id,{});await rerun();});}
   const watch=section("YouTube live and completed streams");
+  if(yt.radar){
+    watch.append(el("p","Ranked discovery · refreshed "+date(yt.radar.checked_at*1000)));
+    for(const v of yt.radar.videos.slice(0,30)){
+      const row=el("p"), link=el("a",v.creator+" · "+v.title,"link");
+      link.href="https://www.youtube.com/watch?v="+encodeURIComponent(v.id);link.target="_blank";link.rel="noopener";row.append(link);
+      const ranks=Object.entries(v.chart_ranks||{}).map(([region,rank])=>region.toUpperCase()+" #"+rank);
+      row.append(el("small",[...ranks,v.subscribers!=null?v.subscribers+" subscribers":"",v.views_per_hour!=null?v.views_per_hour+" views/hour":"",v.views!=null?v.views+" views":""].filter(Boolean).join(" · ")));watch.append(row);
+    }
+  }
   watch.append(el("p",yt.configured ? yt.scans.map(s=>s.kind+" · "+s.status).join(" / ")||"First scan pending" : "Add YOUTUBE_DATA_API_KEY on the server to enable recurring broadcast discovery."));
   for (const v of yt.videos){
     const row=el("div"); watch.append(row);
