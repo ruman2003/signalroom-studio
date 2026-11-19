@@ -1,0 +1,174 @@
+{
+  "type": "SYNTHETIC_PHASE_DRILL",
+  "editorial_claim": "Simulated phase labels with controlled fixture clocks.",
+  "real_streamers": 0,
+  "external_post": false,
+  "schema_version": "montage.v1",
+  "timeline": [
+    {
+      "event_id": "b5f8d188e226d06ad8bf8059ea0b3bbf53cf37a27ec25d8daf34e8104dde3e04",
+      "source_id": "fixture-a",
+      "job_id": "4b1005faa51f489c8666b2df4a5297dd",
+      "capture_epoch": "lab-a",
+      "input_sha256": "6b04d4eb6b64971ae019122ce9b2c202870a04fe1d91f0084db77edeb707988f",
+      "grant_version": "c4a3ce639809414e942b334035bfc341",
+      "asset_start_ms": 0,
+      "asset_end_ms": 1000,
+      "epoch_start_ms": 5000,
+      "epoch_end_ms": 6000,
+      "pts": {
+        "container_start_seconds": "0",
+        "video_stream_start_pts": 0,
+        "first_frame_pts": 0,
+        "last_frame_pts": 11776,
+        "time_base": "1/12288",
+        "frame_packets": 24
+      },
+      "utc_start_ms": 1794999596000,
+      "utc_end_ms": 1794999597000,
+      "uncertainty_ms": 0,
+      "clock_evidence": "Simulated station UTC for a controlled fixture drill.",
+      "role": "countdown",
+      "fixture": true,
+      "credit": "Studio fixture A",
+      "observed": "Synthetic fixture role annotation for a chronology test.",
+      "rights_reference": "Studio-generated media and synchronization grant for this fixture drill.",
+      "audio": "silence",
+      "output_start_ms": 0,
+      "output_end_ms": 1000
+    },
+    {
+      "event_id": "cf22487e2475b2f05b66dea7e974c5d26d31352a69ca47a3137c28ca12665527",
+      "source_id": "fixture-b",
+      "job_id": "0d141d17c0d8405797215b2e87403c85",
+      "capture_epoch": "lab-b",
+      "input_sha256": "837e605ed0930fed252ad0ea4d8c1acdd5b564c3ba8fa7a8cd286e1b2926fd80",
+      "grant_version": "3a341e877d8147fb8b0b60ec709b401c",
+      "asset_start_ms": 0,
+      "asset_end_ms": 1000,
+      "epoch_start_ms": 8000,
+      "epoch_end_ms": 9000,
+      "pts": {
+        "container_start_seconds": "0",
+        "video_stream_start_pts": 512,
+        "first_frame_pts": 512,
+        "last_frame_pts": 14848,
+        "time_base": "1/15360",
+        "frame_packets": 29
+      },
+      "utc_start_ms": 1794999601000,
+      "utc_end_ms": 1794999602000,
+      "uncertainty_ms": 0,
+      "clock_evidence": "Simulated station UTC for a controlled fixture drill.",
+      "role": "first_gameplay",
+      "fixture": true,
+      "credit": "Studio fixture B",
+      "observed": "Synthetic fixture role annotation for a chronology test.",
+      "rights_reference": "Studio-generated media and synchronization grant for this fixture drill.",
+      "audio": "silence",
+      "output_start_ms": 1000,
+      "output_end_ms": 2000
+    },
+    {
+      "event_id": "f0283d878f62751e611fbcdbbc5caa4b5b5186edc1408048a4395a787387b451",
+      "source_id": "fixture-a",
+      "job_id": "4b1005faa51f489c8666b2df4a5297dd",
+      "capture_epoch": "lab-a",
+      "input_sha256": "6b04d4eb6b64971ae019122ce9b2c202870a04fe1d91f0084db77edeb707988f",
+      "grant_version": "c4a3ce639809414e942b334035bfc341",
+      "asset_start_ms": 7000,
+      "asset_end_ms": 8000,
+      "epoch_start_ms": 12000,
+      "epoch_end_ms": 13000,
+      "pts": {
+        "container_start_seconds": "0",
+        "video_stream_start_pts": 0,
+        "first_frame_pts": 86016,
+        "last_frame_pts": 97792,
+        "time_base": "1/12288",
+        "frame_packets": 24
+      },
+      "utc_start_ms": 1794999603000,
+      "utc_end_ms": 1794999604000,
+      "uncertainty_ms": 0,
+      "clock_evidence": "Simulated station UTC for a controlled fixture drill.",
+      "role": "discovery",
+      "fixture": true,
+      "credit": "Studio fixture A",
+      "observed": "Synthetic fixture role annotation for a chronology test.",
+      "rights_reference": "Studio-generated media and synchronization grant for this fixture drill.",
+      "audio": "silence",
+      "output_start_ms": 2000,
+      "output_end_ms": 3000
+    },
+    {
+      "event_id": "d1d23d9a4367a281544cc6655fa25fdea9c39d6a780fcb4b430227c2084ecb25",
+      "source_id": "fixture-b",
+      "job_id": "0d141d17c0d8405797215b2e87403c85",
+      "capture_epoch": "lab-b",
+      "input_sha256": "837e605ed0930fed252ad0ea4d8c1acdd5b564c3ba8fa7a8cd286e1b2926fd80",
+      "grant_version": "3a341e877d8147fb8b0b60ec709b401c",
+      "asset_start_ms": 6000,
+      "asset_end_ms": 7000,
+      "epoch_start_ms": 14000,
+      "epoch_end_ms": 15000,
+      "pts": {
+        "container_start_seconds": "0",
+        "video_stream_start_pts": 512,
+        "first_frame_pts": 92160,
+        "last_frame_pts": 107008,
+        "time_base": "1/15360",
+        "frame_packets": 30
+      },
+      "utc_start_ms": 1794999607000,
+      "utc_end_ms": 1794999608000,
+      "uncertainty_ms": 0,
+      "clock_evidence": "Simulated station UTC for a controlled fixture drill.",
+      "role": "reaction",
+      "fixture": true,
+      "credit": "Studio fixture B",
+      "observed": "Synthetic fixture role annotation for a chronology test.",
+      "rights_reference": "Studio-generated media and synchronization grant for this fixture drill.",
+      "audio": "silence",
+      "output_start_ms": 3000,
+      "output_end_ms": 4000
+    }
+  ],
+  "music": null,
+  "sha256": "57bf6143f28932819c8f639aa88b60e169f15d6455e22dccb21b18303eda3f30",
+  "qc": {
+    "full_decode": true,
+    "width": 1080,
+    "height": 1920,
+    "duration_ms": 4021,
+    "codecs": [
+      "h264",
+      "aac"
+    ],
+    "source_frame_matches": [
+      {
+        "event_id": "b5f8d188e226d06ad8bf8059ea0b3bbf53cf37a27ec25d8daf34e8104dde3e04",
+        "output_ms": 500,
+        "mean_absolute_rgb_error": 0.386
+      },
+      {
+        "event_id": "cf22487e2475b2f05b66dea7e974c5d26d31352a69ca47a3137c28ca12665527",
+        "output_ms": 1500,
+        "mean_absolute_rgb_error": 0.063
+      },
+      {
+        "event_id": "f0283d878f62751e611fbcdbbc5caa4b5b5186edc1408048a4395a787387b451",
+        "output_ms": 2500,
+        "mean_absolute_rgb_error": 0.42
+      },
+      {
+        "event_id": "d1d23d9a4367a281544cc6655fa25fdea9c39d6a780fcb4b430227c2084ecb25",
+        "output_ms": 3500,
+        "mean_absolute_rgb_error": 0.07
+      }
+    ]
+  },
+  "editorial_review": "OWNER_REQUIRED",
+  "mode": "launch_recap",
+  "regional_unlock_source": "https://support.rockstargames.com/articles/29jV3Cv2cCgvwM1XgtMO5o/grand-theft-auto-vi-regional-pre-load-and-release-times-on-playstation-5-and-xbox-series-x-or-s"
+}

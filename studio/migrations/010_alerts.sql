@@ -1,0 +1,5 @@
+CREATE TABLE ops_alerts (
+ id TEXT PRIMARY KEY, service TEXT NOT NULL, reason TEXT NOT NULL, created BIGINT NOT NULL,
+ next_ts BIGINT NOT NULL, attempts INTEGER NOT NULL DEFAULT 0, delivered INTEGER NOT NULL DEFAULT 0
+);
+

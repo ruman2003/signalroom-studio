@@ -36,6 +36,7 @@ def inspect_role(role):
                             {
                                 "receipt": r,
                                 "artifact": e.get(key),
+                                "indexed_source": e.get("discovery_index") if role in {"A02","A03","A07"} else None,
                                 "independent_review": e.get("supervisor") if role == "A06" else None,
                             }
                         )

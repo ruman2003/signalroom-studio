@@ -1,0 +1,1337 @@
+{
+  "video": "clip.mp4",
+  "poster": "cover.jpg",
+  "duration_ms": 8533,
+  "start_ms": 600,
+  "end_ms": 9117,
+  "hard_qc_passed": true,
+  "title": "Creator camera and reversing marker",
+  "editorial_blocked": false,
+  "evidence": {
+    "schema_version": "media.evidence.v1",
+    "release_sha256": "b9b6dbac5f4246541bca1609b325789725bc6e47bdb543423364f9d569261545",
+    "job_id": "a9cba9c2-6d07-4c48-bb11-108bbe858775",
+    "source_id": "cbf2c64ebba5b547c328cf469fb633966065111f3b2406781ed4fc7b0a2cacc4",
+    "capture_epoch": "file:0",
+    "input_sha256": "cbf2c64ebba5b547c328cf469fb633966065111f3b2406781ed4fc7b0a2cacc4",
+    "output_sha256": "da6d1c26641c0bd870906ec1a4ee681ce17d2aa6413c9b74ab0f37f3c13f1858",
+    "source_probe": {
+      "width": 640,
+      "height": 360,
+      "duration_ms": 10000,
+      "fps": 30.0,
+      "video_codec": "h264",
+      "audio_codec": null,
+      "pixel_format": "yuv420p",
+      "audio_ms": null,
+      "video_ms": 10000
+    },
+    "signals": {
+      "peak_ms": 4933,
+      "ranked_peak_ms": [
+        4933
+      ],
+      "available": [
+        "motion_track",
+        "visual"
+      ],
+      "threshold_version": "world.index.v1",
+      "timeline": [
+        {
+          "kind": "visual",
+          "source_ms": 4600,
+          "ref": "a2abba209648b7af5c289d2dcdfdaf505ed22c7f067f86548c0dec33621c2ad6",
+          "observation": "Before the localized change",
+          "values": {
+            "gray_sha256": "77d69c750eb372f0881865b560b44560f80c41845232d57c9fade02aa31c5849",
+            "size": [
+              192,
+              108
+            ]
+          }
+        },
+        {
+          "kind": "visual",
+          "source_ms": 4933,
+          "ref": "ce4c3c9df5b68e9db38ea40cecb7dced6d881ad074427a07bb5ba78945bf3846",
+          "observation": "Peak localized pixel change",
+          "values": {
+            "gray_sha256": "133a7c9f39b6584dc91d3c95069b334c80a85dd1b4f3b7dc1a54f66e945880c3",
+            "size": [
+              192,
+              108
+            ]
+          }
+        },
+        {
+          "kind": "visual",
+          "source_ms": 5267,
+          "ref": "b2f060bb30d2b01dd44a2e050c7f9d5ebf4069c7b42f8225d4d2ae25033eaf42",
+          "observation": "Same scene following the change",
+          "values": {
+            "gray_sha256": "343281b3944bfb254530a1b6aee882009c8454224a9bb9bae3a33954cf0a63b3",
+            "size": [
+              192,
+              108
+            ]
+          }
+        },
+        {
+          "kind": "motion_track",
+          "source_ms": 4933,
+          "ref": "f8882755ce94d5ff8a522755176a398732edce27a44708d6bca606e1ed7408ea",
+          "observation": "Connected pixel-change region across consecutive dense frames",
+          "values": {
+            "method": "foreground connected components",
+            "region": {
+              "x": 0.66665,
+              "w": 0.0625,
+              "y": 0.55555,
+              "h": 0.1111
+            },
+            "duration_ms": 2467,
+            "displacement_norm": 0.2527,
+            "coherent": true,
+            "frame_count": 75,
+            "flow": "unavailable",
+            "facecam": "unavailable"
+          }
+        }
+      ]
+    },
+    "story": {
+      "start_ms": 600,
+      "end_ms": 9117,
+      "peak_ms": 4933,
+      "rationale": "Use the measured onset and the following source frames to show the change in context.",
+      "beats": {
+        "onset": 3800,
+        "build_up": 4366,
+        "peak": 4933,
+        "resolution": 6267,
+        "context_start": 600,
+        "context_end": 9117
+      },
+      "event_type": "visual_change",
+      "cut_log": [
+        {
+          "operation": "trim",
+          "before": [
+            0,
+            10000
+          ],
+          "after": [
+            600,
+            9117
+          ],
+          "reason": "Use the measured onset and the following source frames to show the change in context.",
+          "evidence_refs": [
+            "a2abba209648b7af5c289d2dcdfdaf505ed22c7f067f86548c0dec33621c2ad6",
+            "ce4c3c9df5b68e9db38ea40cecb7dced6d881ad074427a07bb5ba78945bf3846",
+            "b2f060bb30d2b01dd44a2e050c7f9d5ebf4069c7b42f8225d4d2ae25033eaf42",
+            "f8882755ce94d5ff8a522755176a398732edce27a44708d6bca606e1ed7408ea"
+          ]
+        }
+      ]
+    },
+    "spatial": {
+      "layout": "fit",
+      "focus": [
+        {
+          "time_ms": 0,
+          "x": 0.5
+        },
+        {
+          "time_ms": 1000,
+          "x": 0.58
+        },
+        {
+          "time_ms": 2000,
+          "x": 0.66
+        },
+        {
+          "time_ms": 3000,
+          "x": 0.58
+        },
+        {
+          "time_ms": 4000,
+          "x": 0.6529
+        },
+        {
+          "time_ms": 5000,
+          "x": 0.617
+        },
+        {
+          "time_ms": 6000,
+          "x": 0.697
+        },
+        {
+          "time_ms": 7000,
+          "x": 0.617
+        },
+        {
+          "time_ms": 8000,
+          "x": 0.697
+        }
+      ],
+      "protected": [],
+      "explanation": "Keep the complete source framed against a softened backdrop.",
+      "conflicts": [],
+      "overlays": [
+        {
+          "start_ms": 3200,
+          "end_ms": 5667,
+          "source_w": 204,
+          "source_h": 114,
+          "width": 810,
+          "height": 454,
+          "x": 135,
+          "y": 1297,
+          "keys": [
+            {
+              "time_ms": 3200,
+              "x": 0.4792,
+              "y": 0.6296
+            },
+            {
+              "time_ms": 3400,
+              "x": 0.5208,
+              "y": 0.6111
+            },
+            {
+              "time_ms": 3633,
+              "x": 0.5625,
+              "y": 0.5926
+            },
+            {
+              "time_ms": 3867,
+              "x": 0.6042,
+              "y": 0.5926
+            },
+            {
+              "time_ms": 4067,
+              "x": 0.6458,
+              "y": 0.6111
+            },
+            {
+              "time_ms": 4300,
+              "x": 0.6875,
+              "y": 0.6296
+            },
+            {
+              "time_ms": 4533,
+              "x": 0.6667,
+              "y": 0.5926
+            },
+            {
+              "time_ms": 4767,
+              "x": 0.6146,
+              "y": 0.5926
+            },
+            {
+              "time_ms": 4967,
+              "x": 0.5833,
+              "y": 0.5926
+            },
+            {
+              "time_ms": 5200,
+              "x": 0.5312,
+              "y": 0.6111
+            },
+            {
+              "time_ms": 5433,
+              "x": 0.4896,
+              "y": 0.6111
+            },
+            {
+              "time_ms": 5667,
+              "x": 0.4479,
+              "y": 0.5926
+            }
+          ],
+          "reason": "A coherent local pixel track supports a temporary close-up with the full original scene visible.",
+          "evidence_refs": [
+            "f8882755ce94d5ff8a522755176a398732edce27a44708d6bca606e1ed7408ea"
+          ]
+        },
+        {
+          "start_ms": 0,
+          "end_ms": 8517,
+          "source_w": 130,
+          "source_h": 96,
+          "width": 716,
+          "height": 528,
+          "x": 182,
+          "y": 89,
+          "keys": [
+            {
+              "time_ms": 0,
+              "x": 0.8675,
+              "y": 0.185
+            },
+            {
+              "time_ms": 8517,
+              "x": 0.8675,
+              "y": 0.185
+            }
+          ],
+          "kind": "facecam",
+          "reason": "The operator identified this source region as the creator camera.",
+          "evidence_refs": [
+            "operator_declared_facecam_coordinates"
+          ],
+          "region": {
+            "x": 0.765,
+            "y": 0.05,
+            "w": 0.205,
+            "h": 0.27
+          }
+        }
+      ]
+    },
+    "source_to_output_time_map": [
+      {
+        "source_start_ms": 600,
+        "source_end_ms": 9117,
+        "output_start_ms": 0,
+        "output_end_ms": 8517,
+        "rate": 1.0,
+        "policy": "source-time.v2",
+        "epoch_start_ms": 600,
+        "epoch_end_ms": 9117
+      }
+    ],
+    "effect_decision": "Chronological timing preserves the source",
+    "capture_offset_ms": 0,
+    "captions": {
+      "source": "unavailable",
+      "file": "captions.srt",
+      "burned": false,
+      "cues": [],
+      "burn_status": "SIDECAR",
+      "review_status": "NO_CAPTION_EVIDENCE"
+    },
+    "revisions": [
+      {
+        "attempt": 1,
+        "layout": "fit",
+        "hard_qc": {
+          "schema_version": "hard_qc.v1",
+          "passed": true,
+          "defects": [],
+          "editorial_status": "HUMAN_REVIEW_REQUIRED",
+          "sampled_frame_pairs": 102,
+          "sample_fps": 12,
+          "pixel_mae": 0.367,
+          "pixel_mae_p95": 0.371,
+          "audio_offset_ms": null,
+          "action_view_mae_p95": null,
+          "downsampled_audio_peak": 0.0,
+          "loudness": {
+            "integrated_lufs": null,
+            "true_peak_dbtp": null
+          },
+          "probe": {
+            "width": 1080,
+            "height": 1920,
+            "duration_ms": 8533,
+            "fps": 30.0,
+            "video_codec": "h264",
+            "audio_codec": "aac",
+            "pixel_format": "yuv420p",
+            "audio_ms": 8517,
+            "video_ms": 8533
+          },
+          "detail_check": {
+            "passed": true,
+            "samples": [
+              {
+                "source_ms": 3870,
+                "output_ms": 3270,
+                "mae": 7.427
+              },
+              {
+                "source_ms": 4452,
+                "output_ms": 3852,
+                "mae": 4.296
+              },
+              {
+                "source_ms": 5034,
+                "output_ms": 4434,
+                "mae": 3.311
+              },
+              {
+                "source_ms": 5615,
+                "output_ms": 5015,
+                "mae": 8.485
+              },
+              {
+                "source_ms": 6197,
+                "output_ms": 5597,
+                "mae": 0.47
+              }
+            ],
+            "defect": null
+          },
+          "facecam_check": {
+            "passed": true,
+            "samples": [
+              {
+                "source_ms": 670,
+                "output_ms": 70,
+                "mae": 0.868
+              },
+              {
+                "source_ms": 2764,
+                "output_ms": 2164,
+                "mae": 0.864
+              },
+              {
+                "source_ms": 4858,
+                "output_ms": 4258,
+                "mae": 0.876
+              },
+              {
+                "source_ms": 6953,
+                "output_ms": 6353,
+                "mae": 0.85
+              },
+              {
+                "source_ms": 9047,
+                "output_ms": 8447,
+                "mae": 0.912
+              }
+            ],
+            "defect": null
+          }
+        },
+        "supervisor": {
+          "status": "HUMAN_REVIEW_REQUIRED",
+          "reason": "INDEPENDENT_MODEL_NOT_CONFIGURED"
+        },
+        "overlays": [
+          "tracked_detail",
+          "facecam"
+        ]
+      }
+    ],
+    "hard_qc": {
+      "schema_version": "hard_qc.v1",
+      "passed": true,
+      "defects": [],
+      "editorial_status": "HUMAN_REVIEW_REQUIRED",
+      "sampled_frame_pairs": 102,
+      "sample_fps": 12,
+      "pixel_mae": 0.367,
+      "pixel_mae_p95": 0.371,
+      "audio_offset_ms": null,
+      "action_view_mae_p95": null,
+      "downsampled_audio_peak": 0.0,
+      "loudness": {
+        "integrated_lufs": null,
+        "true_peak_dbtp": null
+      },
+      "probe": {
+        "width": 1080,
+        "height": 1920,
+        "duration_ms": 8533,
+        "fps": 30.0,
+        "video_codec": "h264",
+        "audio_codec": "aac",
+        "pixel_format": "yuv420p",
+        "audio_ms": 8517,
+        "video_ms": 8533
+      },
+      "detail_check": {
+        "passed": true,
+        "samples": [
+          {
+            "source_ms": 3870,
+            "output_ms": 3270,
+            "mae": 7.427
+          },
+          {
+            "source_ms": 4452,
+            "output_ms": 3852,
+            "mae": 4.296
+          },
+          {
+            "source_ms": 5034,
+            "output_ms": 4434,
+            "mae": 3.311
+          },
+          {
+            "source_ms": 5615,
+            "output_ms": 5015,
+            "mae": 8.485
+          },
+          {
+            "source_ms": 6197,
+            "output_ms": 5597,
+            "mae": 0.47
+          }
+        ],
+        "defect": null
+      },
+      "facecam_check": {
+        "passed": true,
+        "samples": [
+          {
+            "source_ms": 670,
+            "output_ms": 70,
+            "mae": 0.868
+          },
+          {
+            "source_ms": 2764,
+            "output_ms": 2164,
+            "mae": 0.864
+          },
+          {
+            "source_ms": 4858,
+            "output_ms": 4258,
+            "mae": 0.876
+          },
+          {
+            "source_ms": 6953,
+            "output_ms": 6353,
+            "mae": 0.85
+          },
+          {
+            "source_ms": 9047,
+            "output_ms": 8447,
+            "mae": 0.912
+          }
+        ],
+        "defect": null
+      }
+    },
+    "supervisor": {
+      "status": "HUMAN_REVIEW_REQUIRED",
+      "reason": "INDEPENDENT_MODEL_NOT_CONFIGURED"
+    },
+    "unresolved_editorial_defects": [],
+    "editorial_review": "HUMAN_REVIEW_REQUIRED",
+    "cover": {
+      "file": "cover.jpg",
+      "source_ms": 4933
+    },
+    "copy": {
+      "title": "Creator camera and reversing marker",
+      "hooks": [
+        "Watch the right side just before the change",
+        "The same scene, a moment apart",
+        "Can you spot the detail as it moves?"
+      ],
+      "caption": "A tracked visual detail changes direction near the lower right. The physical cause needs review.",
+      "hashtags": [],
+      "status": "DRAFT",
+      "claim_evidence": [
+        "a2abba209648b7af5c289d2dcdfdaf505ed22c7f067f86548c0dec33621c2ad6",
+        "ce4c3c9df5b68e9db38ea40cecb7dced6d881ad074427a07bb5ba78945bf3846",
+        "b2f060bb30d2b01dd44a2e050c7f9d5ebf4069c7b42f8225d4d2ae25033eaf42",
+        "f8882755ce94d5ff8a522755176a398732edce27a44708d6bca606e1ed7408ea"
+      ],
+      "category_hypothesis": "physics_surprise",
+      "claim_status": "UNCERTAIN",
+      "review_notes": [
+        "Verify the supplied title, screen text and dialogue against the source."
+      ]
+    },
+    "created_at_utc": "2026-11-19T04:18:42.467634+00:00",
+    "elapsed_ms": 9640,
+    "world_event": {
+      "start_ms": 600,
+      "end_ms": 9117,
+      "schema_version": "world.event.v1",
+      "asset_sha256": "cbf2c64ebba5b547c328cf469fb633966065111f3b2406781ed4fc7b0a2cacc4",
+      "peak_ms": 4933,
+      "category": "physics_surprise",
+      "status": "UNCERTAIN",
+      "summary": "A tracked visual detail changes direction near the lower right. The physical cause needs review.",
+      "fingerprint": "0706071804440464",
+      "rank_score": 0.803,
+      "region": {
+        "x": 0.66665,
+        "y": 0.55555,
+        "w": 0.0625,
+        "h": 0.1111
+      },
+      "track": [
+        {
+          "source_ms": 3800,
+          "x": 0.4792,
+          "y": 0.6296
+        },
+        {
+          "source_ms": 3833,
+          "x": 0.4792,
+          "y": 0.6296
+        },
+        {
+          "source_ms": 3867,
+          "x": 0.4896,
+          "y": 0.6296
+        },
+        {
+          "source_ms": 3900,
+          "x": 0.5,
+          "y": 0.6111
+        },
+        {
+          "source_ms": 3933,
+          "x": 0.5,
+          "y": 0.6111
+        },
+        {
+          "source_ms": 3967,
+          "x": 0.5104,
+          "y": 0.6111
+        },
+        {
+          "source_ms": 4000,
+          "x": 0.5208,
+          "y": 0.6111
+        },
+        {
+          "source_ms": 4033,
+          "x": 0.5208,
+          "y": 0.6111
+        },
+        {
+          "source_ms": 4067,
+          "x": 0.5312,
+          "y": 0.5926
+        },
+        {
+          "source_ms": 4100,
+          "x": 0.5312,
+          "y": 0.5926
+        },
+        {
+          "source_ms": 4133,
+          "x": 0.5417,
+          "y": 0.5926
+        },
+        {
+          "source_ms": 4167,
+          "x": 0.5521,
+          "y": 0.5926
+        },
+        {
+          "source_ms": 4200,
+          "x": 0.5521,
+          "y": 0.5926
+        },
+        {
+          "source_ms": 4233,
+          "x": 0.5625,
+          "y": 0.5926
+        },
+        {
+          "source_ms": 4267,
+          "x": 0.5729,
+          "y": 0.5926
+        },
+        {
+          "source_ms": 4300,
+          "x": 0.5729,
+          "y": 0.5926
+        },
+        {
+          "source_ms": 4333,
+          "x": 0.5833,
+          "y": 0.5926
+        },
+        {
+          "source_ms": 4367,
+          "x": 0.5833,
+          "y": 0.5926
+        },
+        {
+          "source_ms": 4400,
+          "x": 0.5938,
+          "y": 0.5926
+        },
+        {
+          "source_ms": 4433,
+          "x": 0.6042,
+          "y": 0.5926
+        },
+        {
+          "source_ms": 4467,
+          "x": 0.6042,
+          "y": 0.5926
+        },
+        {
+          "source_ms": 4500,
+          "x": 0.6146,
+          "y": 0.5926
+        },
+        {
+          "source_ms": 4533,
+          "x": 0.6146,
+          "y": 0.5926
+        },
+        {
+          "source_ms": 4567,
+          "x": 0.625,
+          "y": 0.5926
+        },
+        {
+          "source_ms": 4600,
+          "x": 0.6354,
+          "y": 0.5926
+        },
+        {
+          "source_ms": 4633,
+          "x": 0.6354,
+          "y": 0.6111
+        },
+        {
+          "source_ms": 4667,
+          "x": 0.6458,
+          "y": 0.6111
+        },
+        {
+          "source_ms": 4700,
+          "x": 0.6562,
+          "y": 0.6111
+        },
+        {
+          "source_ms": 4733,
+          "x": 0.6562,
+          "y": 0.6111
+        },
+        {
+          "source_ms": 4767,
+          "x": 0.6667,
+          "y": 0.6111
+        },
+        {
+          "source_ms": 4800,
+          "x": 0.6771,
+          "y": 0.6296
+        },
+        {
+          "source_ms": 4833,
+          "x": 0.6771,
+          "y": 0.6296
+        },
+        {
+          "source_ms": 4867,
+          "x": 0.6875,
+          "y": 0.6296
+        },
+        {
+          "source_ms": 4900,
+          "x": 0.6875,
+          "y": 0.6296
+        },
+        {
+          "source_ms": 4933,
+          "x": 0.6979,
+          "y": 0.6111
+        },
+        {
+          "source_ms": 4967,
+          "x": 0.6979,
+          "y": 0.6111
+        },
+        {
+          "source_ms": 5000,
+          "x": 0.6875,
+          "y": 0.6111
+        },
+        {
+          "source_ms": 5033,
+          "x": 0.6875,
+          "y": 0.6111
+        },
+        {
+          "source_ms": 5067,
+          "x": 0.6771,
+          "y": 0.6111
+        },
+        {
+          "source_ms": 5100,
+          "x": 0.6771,
+          "y": 0.5926
+        },
+        {
+          "source_ms": 5133,
+          "x": 0.6667,
+          "y": 0.5926
+        },
+        {
+          "source_ms": 5167,
+          "x": 0.6562,
+          "y": 0.5926
+        },
+        {
+          "source_ms": 5200,
+          "x": 0.6562,
+          "y": 0.5926
+        },
+        {
+          "source_ms": 5233,
+          "x": 0.6458,
+          "y": 0.5926
+        },
+        {
+          "source_ms": 5267,
+          "x": 0.6354,
+          "y": 0.5926
+        },
+        {
+          "source_ms": 5300,
+          "x": 0.6354,
+          "y": 0.5926
+        },
+        {
+          "source_ms": 5333,
+          "x": 0.625,
+          "y": 0.5926
+        },
+        {
+          "source_ms": 5367,
+          "x": 0.6146,
+          "y": 0.5926
+        },
+        {
+          "source_ms": 5400,
+          "x": 0.6146,
+          "y": 0.5926
+        },
+        {
+          "source_ms": 5433,
+          "x": 0.6042,
+          "y": 0.5926
+        },
+        {
+          "source_ms": 5467,
+          "x": 0.6042,
+          "y": 0.5926
+        },
+        {
+          "source_ms": 5500,
+          "x": 0.5938,
+          "y": 0.5926
+        },
+        {
+          "source_ms": 5533,
+          "x": 0.5833,
+          "y": 0.5926
+        },
+        {
+          "source_ms": 5567,
+          "x": 0.5833,
+          "y": 0.5926
+        },
+        {
+          "source_ms": 5600,
+          "x": 0.5729,
+          "y": 0.5926
+        },
+        {
+          "source_ms": 5633,
+          "x": 0.5625,
+          "y": 0.5926
+        },
+        {
+          "source_ms": 5667,
+          "x": 0.5625,
+          "y": 0.6111
+        },
+        {
+          "source_ms": 5700,
+          "x": 0.5521,
+          "y": 0.6111
+        },
+        {
+          "source_ms": 5733,
+          "x": 0.5417,
+          "y": 0.6111
+        },
+        {
+          "source_ms": 5767,
+          "x": 0.5417,
+          "y": 0.6111
+        },
+        {
+          "source_ms": 5800,
+          "x": 0.5312,
+          "y": 0.6111
+        },
+        {
+          "source_ms": 5833,
+          "x": 0.5312,
+          "y": 0.6296
+        },
+        {
+          "source_ms": 5867,
+          "x": 0.5208,
+          "y": 0.6296
+        },
+        {
+          "source_ms": 5900,
+          "x": 0.5104,
+          "y": 0.6296
+        },
+        {
+          "source_ms": 5933,
+          "x": 0.5104,
+          "y": 0.6296
+        },
+        {
+          "source_ms": 5967,
+          "x": 0.5,
+          "y": 0.6111
+        },
+        {
+          "source_ms": 6000,
+          "x": 0.5,
+          "y": 0.6111
+        },
+        {
+          "source_ms": 6033,
+          "x": 0.4896,
+          "y": 0.6111
+        },
+        {
+          "source_ms": 6067,
+          "x": 0.4792,
+          "y": 0.6111
+        },
+        {
+          "source_ms": 6100,
+          "x": 0.4792,
+          "y": 0.6111
+        },
+        {
+          "source_ms": 6133,
+          "x": 0.4688,
+          "y": 0.5926
+        },
+        {
+          "source_ms": 6167,
+          "x": 0.4583,
+          "y": 0.5926
+        },
+        {
+          "source_ms": 6200,
+          "x": 0.4583,
+          "y": 0.5926
+        },
+        {
+          "source_ms": 6233,
+          "x": 0.4479,
+          "y": 0.5926
+        },
+        {
+          "source_ms": 6267,
+          "x": 0.4479,
+          "y": 0.5926
+        }
+      ],
+      "evidence": [
+        {
+          "kind": "visual",
+          "source_ms": 4600,
+          "ref": "a2abba209648b7af5c289d2dcdfdaf505ed22c7f067f86548c0dec33621c2ad6",
+          "observation": "Before the localized change",
+          "values": {
+            "gray_sha256": "77d69c750eb372f0881865b560b44560f80c41845232d57c9fade02aa31c5849",
+            "size": [
+              192,
+              108
+            ]
+          }
+        },
+        {
+          "kind": "visual",
+          "source_ms": 4933,
+          "ref": "ce4c3c9df5b68e9db38ea40cecb7dced6d881ad074427a07bb5ba78945bf3846",
+          "observation": "Peak localized pixel change",
+          "values": {
+            "gray_sha256": "133a7c9f39b6584dc91d3c95069b334c80a85dd1b4f3b7dc1a54f66e945880c3",
+            "size": [
+              192,
+              108
+            ]
+          }
+        },
+        {
+          "kind": "visual",
+          "source_ms": 5267,
+          "ref": "b2f060bb30d2b01dd44a2e050c7f9d5ebf4069c7b42f8225d4d2ae25033eaf42",
+          "observation": "Same scene following the change",
+          "values": {
+            "gray_sha256": "343281b3944bfb254530a1b6aee882009c8454224a9bb9bae3a33954cf0a63b3",
+            "size": [
+              192,
+              108
+            ]
+          }
+        },
+        {
+          "kind": "motion_track",
+          "source_ms": 4933,
+          "ref": "f8882755ce94d5ff8a522755176a398732edce27a44708d6bca606e1ed7408ea",
+          "observation": "Connected pixel-change region across consecutive dense frames",
+          "values": {
+            "method": "foreground connected components",
+            "region": {
+              "x": 0.66665,
+              "w": 0.0625,
+              "y": 0.55555,
+              "h": 0.1111
+            },
+            "duration_ms": 2467,
+            "displacement_norm": 0.2527,
+            "coherent": true,
+            "frame_count": 75,
+            "flow": "unavailable",
+            "facecam": "unavailable"
+          }
+        }
+      ],
+      "story": {
+        "context_start": 600,
+        "onset": 3800,
+        "build_up": 4366,
+        "peak": 4933,
+        "first_reaction": null,
+        "resolution": 6267,
+        "context_end": 9117,
+        "uncertainty_ms": {
+          "onset": [
+            3600,
+            4000
+          ],
+          "resolution": [
+            5917,
+            6617
+          ]
+        },
+        "bounded_by_index_window": false,
+        "outcome_status": "requires human interpretation"
+      },
+      "editorial": {
+        "surprise": "candidate",
+        "curiosity": "Compare the same location before and after the change.",
+        "rarity": "requires monitored-corpus comparison",
+        "expectation_violation": "possible",
+        "viewer_comprehension": "Keep the original scene and its sequence visible.",
+        "visual_proof": "localized change",
+        "gamer_excitement": "unknown",
+        "comic_pause": "unconfirmed",
+        "suspense": "retain surrounding pause and continuous timing",
+        "complete_outcome": "requires editor confirmation",
+        "detail_emphasis_requested": true
+      }
+    },
+    "detail_inset": {
+      "start_ms": 3200,
+      "end_ms": 5667,
+      "source_w": 204,
+      "source_h": 114,
+      "width": 810,
+      "height": 454,
+      "x": 135,
+      "y": 1297,
+      "keys": [
+        {
+          "time_ms": 3200,
+          "x": 0.4792,
+          "y": 0.6296
+        },
+        {
+          "time_ms": 3400,
+          "x": 0.5208,
+          "y": 0.6111
+        },
+        {
+          "time_ms": 3633,
+          "x": 0.5625,
+          "y": 0.5926
+        },
+        {
+          "time_ms": 3867,
+          "x": 0.6042,
+          "y": 0.5926
+        },
+        {
+          "time_ms": 4067,
+          "x": 0.6458,
+          "y": 0.6111
+        },
+        {
+          "time_ms": 4300,
+          "x": 0.6875,
+          "y": 0.6296
+        },
+        {
+          "time_ms": 4533,
+          "x": 0.6667,
+          "y": 0.5926
+        },
+        {
+          "time_ms": 4767,
+          "x": 0.6146,
+          "y": 0.5926
+        },
+        {
+          "time_ms": 4967,
+          "x": 0.5833,
+          "y": 0.5926
+        },
+        {
+          "time_ms": 5200,
+          "x": 0.5312,
+          "y": 0.6111
+        },
+        {
+          "time_ms": 5433,
+          "x": 0.4896,
+          "y": 0.6111
+        },
+        {
+          "time_ms": 5667,
+          "x": 0.4479,
+          "y": 0.5926
+        }
+      ],
+      "reason": "A coherent local pixel track supports a temporary close-up with the full original scene visible.",
+      "evidence_refs": [
+        "f8882755ce94d5ff8a522755176a398732edce27a44708d6bca606e1ed7408ea"
+      ]
+    },
+    "facecam_inset": {
+      "start_ms": 0,
+      "end_ms": 8517,
+      "source_w": 130,
+      "source_h": 96,
+      "width": 716,
+      "height": 528,
+      "x": 182,
+      "y": 89,
+      "keys": [
+        {
+          "time_ms": 0,
+          "x": 0.8675,
+          "y": 0.185
+        },
+        {
+          "time_ms": 8517,
+          "x": 0.8675,
+          "y": 0.185
+        }
+      ],
+      "kind": "facecam",
+      "reason": "The operator identified this source region as the creator camera.",
+      "evidence_refs": [
+        "operator_declared_facecam_coordinates"
+      ],
+      "region": {
+        "x": 0.765,
+        "y": 0.05,
+        "w": 0.205,
+        "h": 0.27
+      }
+    },
+    "agent_receipts": [
+      {
+        "schema_version": "role.evidence.v1",
+        "agent_id": "A02",
+        "artifact_id": "57e05cd564c1023d1b56d0402b207e9d66c47ef7ccc5190a42d4967b2663761c",
+        "job_id": "a9cba9c2-6d07-4c48-bb11-108bbe858775",
+        "source_id": "cbf2c64ebba5b547c328cf469fb633966065111f3b2406781ed4fc7b0a2cacc4",
+        "capture_epoch": "file:0",
+        "source_time_ms": 4933,
+        "input_sha256": "cbf2c64ebba5b547c328cf469fb633966065111f3b2406781ed4fc7b0a2cacc4",
+        "provider": "local",
+        "model": "deterministic",
+        "version": "world.index.v1",
+        "prompt_hash": null,
+        "policy_sha256": "2d7db6495876f4c3b07d5a4a789236f1cef8e3829b8a02c85b0faf97391ed7bd",
+        "evidence_refs": [
+          "57e05cd564c1023d1b56d0402b207e9d66c47ef7ccc5190a42d4967b2663761c"
+        ],
+        "decision": "candidate",
+        "confidence_or_uncertainty": "uncalibrated; manual editorial confirmation required",
+        "reason_codes": [
+          "MULTISIGNAL_UNION"
+        ],
+        "cost_estimate": 0.0,
+        "actual_cost": 0.0,
+        "cost_unit": "external_inference_usd",
+        "duration_ms": 0,
+        "attempt": 1,
+        "parent_artifact_ids": [],
+        "created_at_utc": "2026-11-19T04:18:42.467634+00:00"
+      },
+      {
+        "schema_version": "role.evidence.v1",
+        "agent_id": "A03",
+        "artifact_id": "61c630b70a624896ee0430da550895f248e6404004c46950c6a003b30c49bd69",
+        "job_id": "a9cba9c2-6d07-4c48-bb11-108bbe858775",
+        "source_id": "cbf2c64ebba5b547c328cf469fb633966065111f3b2406781ed4fc7b0a2cacc4",
+        "capture_epoch": "file:0",
+        "source_time_ms": 4933,
+        "input_sha256": "cbf2c64ebba5b547c328cf469fb633966065111f3b2406781ed4fc7b0a2cacc4",
+        "provider": "local",
+        "model": "deterministic",
+        "version": "source-grounding.v1",
+        "prompt_hash": null,
+        "policy_sha256": "84ca9d28947ad4bd4dc738f6644c1f62b8a119bcb30cdb0d4b0d8166f9963ea9",
+        "evidence_refs": [
+          "61c630b70a624896ee0430da550895f248e6404004c46950c6a003b30c49bd69"
+        ],
+        "decision": "uncertain",
+        "confidence_or_uncertainty": "uncalibrated; manual editorial confirmation required",
+        "reason_codes": [
+          "SOURCE_OBSERVATIONS"
+        ],
+        "cost_estimate": 0.0,
+        "actual_cost": 0.0,
+        "cost_unit": "external_inference_usd",
+        "duration_ms": 63,
+        "attempt": 1,
+        "parent_artifact_ids": [],
+        "created_at_utc": "2026-11-19T04:18:42.467634+00:00"
+      },
+      {
+        "schema_version": "role.evidence.v1",
+        "agent_id": "A04",
+        "artifact_id": "f5212b30631a5f96667250f87dec683641cf8358822b98726c9966a32217d61f",
+        "job_id": "a9cba9c2-6d07-4c48-bb11-108bbe858775",
+        "source_id": "cbf2c64ebba5b547c328cf469fb633966065111f3b2406781ed4fc7b0a2cacc4",
+        "capture_epoch": "file:0",
+        "source_time_ms": 4933,
+        "input_sha256": "cbf2c64ebba5b547c328cf469fb633966065111f3b2406781ed4fc7b0a2cacc4",
+        "provider": "local",
+        "model": "deterministic",
+        "version": "chronological-boundaries.v1",
+        "prompt_hash": null,
+        "policy_sha256": "940179e52de96086699c1f86b527e5cae3299c7fcf785ed095f3d4acd63cd86e",
+        "evidence_refs": [
+          "f5212b30631a5f96667250f87dec683641cf8358822b98726c9966a32217d61f"
+        ],
+        "decision": "proposed",
+        "confidence_or_uncertainty": "uncalibrated; manual editorial confirmation required",
+        "reason_codes": [
+          "PRESERVE_CONTEXT"
+        ],
+        "cost_estimate": 0.0,
+        "actual_cost": 0.0,
+        "cost_unit": "external_inference_usd",
+        "duration_ms": 0,
+        "attempt": 1,
+        "parent_artifact_ids": [
+          "57e05cd564c1023d1b56d0402b207e9d66c47ef7ccc5190a42d4967b2663761c",
+          "61c630b70a624896ee0430da550895f248e6404004c46950c6a003b30c49bd69"
+        ],
+        "created_at_utc": "2026-11-19T04:18:42.467634+00:00"
+      },
+      {
+        "schema_version": "role.evidence.v1",
+        "agent_id": "A05",
+        "artifact_id": "366796165823dcaf6d242c74fb484be39bacc5b17d9a67990778598e0ee38072",
+        "job_id": "a9cba9c2-6d07-4c48-bb11-108bbe858775",
+        "source_id": "cbf2c64ebba5b547c328cf469fb633966065111f3b2406781ed4fc7b0a2cacc4",
+        "capture_epoch": "file:0",
+        "source_time_ms": 4933,
+        "input_sha256": "cbf2c64ebba5b547c328cf469fb633966065111f3b2406781ed4fc7b0a2cacc4",
+        "provider": "local",
+        "model": "deterministic",
+        "version": "focus-hud.v1",
+        "prompt_hash": null,
+        "policy_sha256": "94930d3cff2de928e5bd5260ccc6585dec408b3cab3fed9389a21ddc2e15e41f",
+        "evidence_refs": [
+          "366796165823dcaf6d242c74fb484be39bacc5b17d9a67990778598e0ee38072"
+        ],
+        "decision": "resolved",
+        "confidence_or_uncertainty": "uncalibrated; manual editorial confirmation required",
+        "reason_codes": [
+          "PROTECTED_REGIONS_FIRST"
+        ],
+        "cost_estimate": 0.0,
+        "actual_cost": 0.0,
+        "cost_unit": "external_inference_usd",
+        "duration_ms": 156,
+        "attempt": 1,
+        "parent_artifact_ids": [
+          "f5212b30631a5f96667250f87dec683641cf8358822b98726c9966a32217d61f"
+        ],
+        "created_at_utc": "2026-11-19T04:18:42.467634+00:00"
+      },
+      {
+        "schema_version": "role.evidence.v1",
+        "agent_id": "A06",
+        "artifact_id": "174d3f010b91faace2b78e1a69923c3e15c9130b8adad00ec480ea5dce79ec38",
+        "job_id": "a9cba9c2-6d07-4c48-bb11-108bbe858775",
+        "source_id": "cbf2c64ebba5b547c328cf469fb633966065111f3b2406781ed4fc7b0a2cacc4",
+        "capture_epoch": "file:0",
+        "source_time_ms": 4933,
+        "input_sha256": "cbf2c64ebba5b547c328cf469fb633966065111f3b2406781ed4fc7b0a2cacc4",
+        "provider": "local",
+        "model": "deterministic",
+        "version": "independent-pixel-audio.v1",
+        "prompt_hash": null,
+        "policy_sha256": "aa21988435189551272cc7b9a662efc9b9f268bef6af4ad08d30c1bc9ba16fb9",
+        "evidence_refs": [
+          "174d3f010b91faace2b78e1a69923c3e15c9130b8adad00ec480ea5dce79ec38"
+        ],
+        "decision": "human_review",
+        "confidence_or_uncertainty": "uncalibrated; manual editorial confirmation required",
+        "reason_codes": [
+          "EDITORIAL_REVIEW_REQUIRED"
+        ],
+        "cost_estimate": 0.0,
+        "actual_cost": 0.0,
+        "cost_unit": "external_inference_usd",
+        "duration_ms": 5797,
+        "attempt": 1,
+        "parent_artifact_ids": [
+          "f5212b30631a5f96667250f87dec683641cf8358822b98726c9966a32217d61f",
+          "366796165823dcaf6d242c74fb484be39bacc5b17d9a67990778598e0ee38072"
+        ],
+        "created_at_utc": "2026-11-19T04:18:42.467634+00:00"
+      },
+      {
+        "schema_version": "role.evidence.v1",
+        "agent_id": "A07",
+        "artifact_id": "bfe393c9054aa632333bd0a0035daf47e052e43589856139e3f2709cba22478e",
+        "job_id": "a9cba9c2-6d07-4c48-bb11-108bbe858775",
+        "source_id": "cbf2c64ebba5b547c328cf469fb633966065111f3b2406781ed4fc7b0a2cacc4",
+        "capture_epoch": "file:0",
+        "source_time_ms": 4933,
+        "input_sha256": "cbf2c64ebba5b547c328cf469fb633966065111f3b2406781ed4fc7b0a2cacc4",
+        "provider": "local",
+        "model": "deterministic",
+        "version": "grounded-copy.v1",
+        "prompt_hash": null,
+        "policy_sha256": "ba87456415c166ed858f12b4a8feb8da8245554c4ddb06275d63bdb4f239023c",
+        "evidence_refs": [
+          "bfe393c9054aa632333bd0a0035daf47e052e43589856139e3f2709cba22478e"
+        ],
+        "decision": "draft",
+        "confidence_or_uncertainty": "uncalibrated; manual editorial confirmation required",
+        "reason_codes": [
+          "SOURCE_LINKED_CLAIMS"
+        ],
+        "cost_estimate": 0.0,
+        "actual_cost": 0.0,
+        "cost_unit": "external_inference_usd",
+        "duration_ms": 0,
+        "attempt": 1,
+        "parent_artifact_ids": [
+          "57e05cd564c1023d1b56d0402b207e9d66c47ef7ccc5190a42d4967b2663761c",
+          "61c630b70a624896ee0430da550895f248e6404004c46950c6a003b30c49bd69",
+          "174d3f010b91faace2b78e1a69923c3e15c9130b8adad00ec480ea5dce79ec38"
+        ],
+        "created_at_utc": "2026-11-19T04:18:42.467634+00:00"
+      }
+    ]
+  }
+}

@@ -13,7 +13,9 @@ class Source(Form):
     locator: str = Field(default="", max_length=2048)
     rights_note: str = Field(min_length=5, max_length=800)
     grant_until: int = Field(gt=0, le=4102444800)
-    destinations: list[Literal["youtube", "instagram"]] = Field(default_factory=list, max_length=2)
+    destinations: list[Literal["youtube", "instagram"]] = Field(
+        default_factory=list, max_length=2
+    )
 
 
 class SourceAction(Form):
@@ -30,6 +32,13 @@ class ImportURL(Form):
     title: str = Field(min_length=1, max_length=120)
 
 
+class FacecamBox(Form):
+    x: float = Field(ge=0, lt=1)
+    y: float = Field(ge=0, lt=1)
+    w: float = Field(gt=0, le=1)
+    h: float = Field(gt=0, le=1)
+
+
 class Review(Form):
     action: Literal["approve", "reject", "regenerate"]
     version: int
@@ -41,6 +50,7 @@ class Review(Form):
     caption_cues: list[dict] | None = Field(default=None, max_length=180)
     burn_captions: bool | None = None
     slow_motion: bool | None = None
+    facecam_region: FacecamBox | None = None
 
 
 class Publish(Form):

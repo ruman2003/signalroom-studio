@@ -13,6 +13,8 @@ from .editor_evidence import attach_receipts, copy_for
 from .editor_plan import Cue, Region, scout, spatial_plan, temporal_plan
 from .editor_qc import geometry, inspect_render
 from .editor_time import make_map, to_output, warp
+from . import world_edit
+from .schedule_version import release_hash
 
 
 def _timestamp(ms):
@@ -47,11 +49,13 @@ def _tracking(keys):
     for first, second in zip(keys, keys[1:]):
         duration = (second.time_ms - first.time_ms) / 1000
         position = f"clip((t-{first.time_ms / 1000:.3f})/{duration:.3f},0,1)"
-        terms.append(f"({second.x - first.x:.5f})*({position})*({position})*(3-2*({position}))")
+        terms.append(
+            f"({second.x - first.x:.5f})*({position})*({position})*(3-2*({position}))"
+        )
     return "+".join(terms)
 
 
-def _graph(info, plan, w, h, band, fps):
+def _graph(info, plan, w, h, band, fps, overlays=()):
     available = h - band
     full_w, full_h, left, top = geometry(info, w, h, plan.layout, band)
     track = f"clip(iw*({_tracking(plan.focus)})-ow/2,0,iw-ow)"
@@ -80,6 +84,13 @@ def _graph(info, plan, w, h, band, fps):
             f"[b]scale={full_w}:{full_h}:flags=bicubic,setsar=1[full]",
             f"[back][full]overlay={left}:{top}",
         ]
+        if overlays:
+            filters[0] = f"[0:V:0]split={len(overlays) + 2}[a][b]" + "".join(
+                f"[inset_src{i}]" for i in range(len(overlays))
+            )
+            for layer, overlay in enumerate(overlays):
+                filters[-1] += f"[scene{layer}]"
+                filters.extend(world_edit.inset_graph(overlay, layer))
     if band:
         filters[-1] += f",pad={w}:{h}:0:0:color=0x121322"
         # A safe, reserved strip below all source pixels. SRT text is prevalidated;
@@ -92,7 +103,7 @@ def _graph(info, plan, w, h, band, fps):
     return ";".join(filters)
 
 
-def _encode(source, out, info, story, layout, w, h, band):
+def _encode(source, out, info, story, layout, w, h, band, overlays=()):
     duration = (story.end_ms - story.start_ms) / 1000
     options = ["-ss", f"{story.start_ms / 1000:.6f}", *local(source)]
     if not info.audio_codec:
@@ -104,7 +115,7 @@ def _encode(source, out, info, story, layout, w, h, band):
         "-t",
         f"{duration:.6f}",
         "-filter_complex",
-        _graph(info, layout, w, h, band, framerate),
+        _graph(info, layout, w, h, band, framerate, overlays),
         "-map",
         "[v]",
         "-map",
@@ -157,6 +168,8 @@ def render_job(
     caption_origin="operator_cues",
     capture_offset_ms=0,
     chat_signals=None,
+    world_event=None,
+    facecam_region=None,
 ):
     """Render one local intake into an isolated job directory. A passing technical result is a draft.
 
@@ -165,7 +178,12 @@ def render_job(
     """
     started = time.monotonic()
     source, out = Path(source).resolve(), Path(out).resolve()
-    if width not in (360, 720, 1080) or layout not in (None, "dual_view", "track", "fit"):
+    if width not in (360, 720, 1080) or layout not in (
+        None,
+        "dual_view",
+        "track",
+        "fit",
+    ):
         raise ValueError("Unsupported output preset")
     if (
         type(capture_offset_ms) != int
@@ -200,6 +218,9 @@ def render_job(
     ):
         raise ValueError("Caption timings overlap or exceed the recording")
     regions = [Region.model_validate(r) for r in (protected_regions or [])]
+    facecam = (
+        Region.model_validate(facecam_region) if facecam_region is not None else None
+    )
     marker = markers_ms or []
     if (
         not isinstance(marker, list)
@@ -207,34 +228,113 @@ def render_job(
         or any(type(v) != int or not 0 <= v < info.duration_ms for v in marker)
     ):
         raise ValueError("Invalid source marker")
-    if any(v is not None and (type(v) != int or not 0 <= v <= info.duration_ms) for v in (start_ms, end_ms)):
+    if any(
+        v is not None and (type(v) != int or not 0 <= v <= info.duration_ms)
+        for v in (start_ms, end_ms)
+    ):
         raise ValueError("Invalid source trim")
-    marker = [m for m in marker if (start_ms is None or m >= start_ms) and (end_ms is None or m < end_ms)]
+    marker = [
+        m
+        for m in marker
+        if (start_ms is None or m >= start_ms) and (end_ms is None or m < end_ms)
+    ]
     tick = clock()
-    peak, kind, signals = scout(
-        source, info, marker, start_ms=start_ms or 0, end_ms=end_ms, chat_signals=chat_signals, cues=cues
+    event = (
+        world_edit.accept_event(
+            world_event, source_hash, info.duration_ms, start_ms, end_ms
+        )
+        if world_event is not None
+        else None
     )
+    if event and marker and min(abs(m - event.peak_ms) for m in marker) > 500:
+        event = None  # An explicit operator mark takes precedence over an unrelated indexed proposal.
+    if event:
+        peak = event.peak_ms
+        signals = {
+            "peak_ms": peak,
+            "ranked_peak_ms": [peak],
+            "available": sorted({e.kind for e in event.evidence}),
+            "threshold_version": "world.index.v1",
+            "timeline": [e.model_dump() for e in event.evidence],
+        }
+    else:
+        peak, kind, signals = scout(
+            source,
+            info,
+            marker,
+            start_ms=start_ms or 0,
+            end_ms=end_ms,
+            chat_signals=chat_signals,
+            cues=cues,
+        )
     elapsed["A02"] = clock() - tick
-    if marker:
+    if marker and not event:
         # Markers retain their exact source time even when scout sampling is coarse.
         peak = min(marker, key=lambda t: abs(t - peak))
     tick = clock()
-    story = temporal_plan(info, peak, kind, cues, start_ms, end_ms)
+    story = (
+        world_edit.plan_story(event, info, cues, start_ms, end_ms)
+        if event
+        else temporal_plan(info, peak, kind, cues, start_ms, end_ms)
+    )
     elapsed["A04"] = clock() - tick
     tick = clock()
-    spatial = spatial_plan(source, info, story, layout, regions, protected_regions is not None)
+    intended = (
+        "fit"
+        if facecam
+        else layout
+        or (
+            "fit"
+            if event
+            and (event.editorial.get("detail_emphasis_requested") or not event.region)
+            else None
+        )
+    )
+    spatial = spatial_plan(
+        source, info, story, intended, regions, protected_regions is not None
+    )
     elapsed["A05"] = clock() - tick
     linear, _ = make_map(story, info)
     timeline, effect = make_map(story, info, slow_motion=slow_motion)
     mapped = _captions(cues, story, out, linear)
     height = width * 16 // 9
-    legible = all(len(c["text"]) <= 64 and max(map(len, c["text"].split()), default=0) <= 26 for c in mapped)
+    legible = all(
+        len(c["text"]) <= 64 and max(map(len, c["text"].split()), default=0) <= 26
+        for c in mapped
+    )
     band = int(height * 0.28 / 2) * 2 if burn_captions and mapped and legible else 0
     if spatial.layout == "dual_view":
         overview = geometry(info, width, height, spatial.layout, band)[1]
         if (height - band - overview - 4) * info.width < width * info.height:
             spatial = spatial_plan(source, info, story, "fit", regions, True)
-            spatial.conflicts.append("Keep source geometry intact with the reserved caption strip")
+            spatial.conflicts.append(
+                "Keep source geometry intact with the reserved caption strip"
+            )
+    detail = (
+        world_edit.plan_inset(event, story, info, width, height, band)
+        if event and spatial.layout == "fit"
+        else None
+    )
+    camera = (
+        world_edit.plan_facecam(facecam, story, info, width, height, band)
+        if facecam
+        else None
+    )
+    if facecam and camera is None:
+        spatial.conflicts.append(
+            "No clear inset area at this aspect ratio; the full source retains the camera."
+        )
+    if camera and detail:
+        # Keep the creator above and the event detail beneath the unoccluded source.
+        _, full_h, _, full_y = geometry(info, width, height, "fit", band)
+        target_y = full_y + full_h + height // 55
+        if target_y + detail["height"] <= height - band - height // 20:
+            detail["y"] = target_y
+        else:
+            detail = None
+            spatial.conflicts.append(
+                "The camera and gameplay remain visible; an extra detail inset would overlap."
+            )
     revisions = []
     elapsed["A06"] = 0
     from .editor_review import evaluate
@@ -243,7 +343,8 @@ def render_job(
     editorial_blocked = False
     outstanding = []
     for attempt in range(3):
-        _encode(source, out, info, story, spatial, width, height, band)
+        overlays = [o for o in (detail, camera) if o]
+        _encode(source, out, info, story, spatial, width, height, band, overlays)
         candidate = out / "render.next.mp4"
         warp(candidate, timeline, info.fps)
         tick = clock()
@@ -259,6 +360,18 @@ def render_job(
             timeline=timeline,
         )
         if report["passed"]:
+            for overlay in overlays:
+                check = world_edit.check_inset(
+                    source, candidate, overlay, story, timeline, info
+                )
+                name = "facecam_check" if overlay is camera else "detail_check"
+                report[name] = check
+                if not check["passed"]:
+                    if overlay is camera:
+                        check["defect"]["code"] = "FACECAM_VIEW_MISMATCH"
+                    report["passed"] = False
+                    report["defects"].append(check["defect"])
+        if report["passed"]:
             supervisor = evaluate(source, candidate, story, info, timeline, report)
         verdict = supervisor.get("verdict", {})
         if verdict.get("decision") == "repair":
@@ -268,27 +381,59 @@ def render_job(
         editorial_blocked = bool(outstanding)
         elapsed["A06"] += clock() - tick
         revisions.append(
-            {"attempt": attempt + 1, "layout": spatial.layout, "hard_qc": report, "supervisor": supervisor}
+            {
+                "attempt": attempt + 1,
+                "layout": spatial.layout,
+                "hard_qc": report,
+                "supervisor": supervisor,
+                "overlays": [o.get("kind", "tracked_detail") for o in overlays],
+            }
         )
         repairable = bool(report["defects"]) and all(
-            d["code"] in {"SOURCE_VIEW_MISMATCH", "UNEXPECTED_BLACK_FRAME", "ACTION_VIEW_MISMATCH"}
+            d["code"]
+            in {
+                "SOURCE_VIEW_MISMATCH",
+                "UNEXPECTED_BLACK_FRAME",
+                "ACTION_VIEW_MISMATCH",
+                "DETAIL_VIEW_MISMATCH",
+                "FACECAM_VIEW_MISMATCH",
+            }
             for d in report["defects"]
         )
         if editorial_blocked:
-            repairable = all(d["code"] in {"hud_lost", "action_cropped"} for d in outstanding)
+            repairable = all(
+                d["code"] in {"hud_lost", "action_cropped"} for d in outstanding
+            )
         if (
             (report["passed"] and not editorial_blocked)
             or not repairable
-            or spatial.layout == "fit"
+            or (spatial.layout == "fit" and not overlays)
             or attempt == 2
         ):
             candidate.replace(out / "clip.mp4")
             break
+        bad = {d["code"] for d in report["defects"]}
+        if (
+            bad
+            and bad.issubset({"DETAIL_VIEW_MISMATCH", "FACECAM_VIEW_MISMATCH"})
+            and not editorial_blocked
+        ):
+            if "DETAIL_VIEW_MISMATCH" in bad:
+                detail = None
+            if "FACECAM_VIEW_MISMATCH" in bad:
+                camera = None
+            spatial.conflicts.append(
+                "Removed the specific inset that failed source-to-output pixel comparison."
+            )
+            continue
         spatial = spatial_plan(source, info, story, "fit", regions, True)
         spatial.conflicts.append("QC repair restores the full source view")
+        detail = None
+        camera = None
     mapped = _captions(cues, story, out, timeline)
     relative_peak = min(
-        (timeline[-1]["output_end_ms"] - 100) / 1000, max(0, to_output(peak, timeline) / 1000)
+        (timeline[-1]["output_end_ms"] - 100) / 1000,
+        max(0, to_output(peak, timeline) / 1000),
     )
     execute(
         ffmpeg(
@@ -308,7 +453,11 @@ def render_job(
         raise ValueError("Could not extract the peak cover")
     trace_id = str(job_id or uuid4())
     tick = clock()
-    copy = copy_for(title.strip(), source_hash, story)
+    copy = (
+        world_edit.copy_for_event(title.strip(), event)
+        if event
+        else copy_for(title.strip(), source_hash, story)
+    )
     elapsed["A07"] = clock() - tick
     for entry in timeline:
         entry.update(
@@ -317,6 +466,7 @@ def render_job(
         )
     evidence = {
         "schema_version": "media.evidence.v1",
+        "release_sha256": release_hash(),
         "job_id": trace_id,
         "source_id": str(source_id or source_hash),
         "capture_epoch": str(capture_epoch or "file:0"),
@@ -355,6 +505,13 @@ def render_job(
         "created_at_utc": datetime.now(timezone.utc).isoformat(),
         "elapsed_ms": round((time.monotonic() - started) * 1000),
     }
+    if event:
+        evidence["world_event"] = event.model_dump()
+        evidence["detail_inset"] = detail
+    if facecam:
+        evidence["facecam_inset"] = camera
+    if facecam or event:
+        evidence["spatial"]["overlays"] = [o for o in (detail, camera) if o]
     attach_receipts(evidence, elapsed)
     result = {
         "video": "clip.mp4",
@@ -369,7 +526,8 @@ def render_job(
     }
     destination = out / "evidence.next.json"
     destination.write_text(
-        json.dumps(result, ensure_ascii=False, indent=2, allow_nan=False), encoding="utf-8"
+        json.dumps(result, ensure_ascii=False, indent=2, allow_nan=False),
+        encoding="utf-8",
     )
     destination.replace(out / "evidence.json")
     return result

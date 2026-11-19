@@ -1,0 +1,22 @@
+{
+  "creator_grant": true,
+  "uploaded": true,
+  "reviewed": true,
+  "approved": true,
+  "pause_and_resume": true,
+  "role_evidence": true,
+  "original_and_draft": [
+    [
+      960,
+      540,
+      16
+    ],
+    [
+      1080,
+      1920,
+      10.008
+    ]
+  ],
+  "mobile_width": 390,
+  "page_errors": []
+}

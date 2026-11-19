@@ -1,0 +1,10 @@
+{
+  "engine": "PostgreSQL 17.6 on x86_64-windows",
+  "migrations_applied_twice": true,
+  "simultaneous_claims": 3,
+  "successful_claims": 1,
+  "recovered_attempt": 2,
+  "source_revocation_enforced": true,
+  "output_sha256": "1d4fdf6d37fe846882fc635b092da6f2cd702eb1a4793ae81a9820f1ae0888f9",
+  "duration_ms": 10008
+}

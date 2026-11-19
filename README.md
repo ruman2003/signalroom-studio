@@ -1,5 +1,7 @@
 # Signalroom
 
+The world-discovery release adds continuous event indexing, licensed YouTube archive intake, a creator-camera layout, multi-source launch compilations and guarded scheduling. See [Discovery and archive operations](docs/WORLD-DISCOVERY.md), [Montages](docs/MONTAGES.md) and [Scheduling](docs/SCHEDULING.md). Local qualification evidence is in [evidence/world](evidence/world).
+
 Signalroom is a single-owner gaming highlight studio. Import a recording, register a permitted live feed or submit an authorized media URL. The worker finds candidate moments, renders vertical edits and sends them to a review desk with the original footage, time map, captions and technical QC evidence.
 
 On the build workstation, the release console is at [127.0.0.1:8766](http://127.0.0.1:8766). The Windows launcher `Open-Signalroom.ps1` restarts that instance with its data under `var/release`.

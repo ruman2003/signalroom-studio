@@ -24,3 +24,4 @@ for service in api capture render distribution; do
     fi
   fi
 done
+docker compose exec -T api python -m studio.ops notify

@@ -6,4 +6,4 @@ pydantic==2.14.3
 python-multipart==0.0.32
 numpy==2.2.6
 httpx==0.28.1
-
+tzdata==2026.6

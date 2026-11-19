@@ -33,7 +33,9 @@ def exercise(url):
         page.get_by_label("I hold permission").check()
         page.get_by_role("button", name="Register source", exact=True).click()
         page.get_by_label("Clip title").fill("Browser test drive")
-        page.get_by_label("Video file").set_input_files(str(ROOT / "fixtures/night-run.mp4"))
+        page.get_by_label("Video file").set_input_files(
+            str(ROOT / "fixtures/night-run.mp4")
+        )
         page.get_by_label("This footage is covered").check()
         page.get_by_role("button", name="Queue footage").click()
         page.get_by_text("Footage queued", exact=True).first.wait_for()
@@ -48,6 +50,10 @@ def exercise(url):
             if len(media) == 2 and all(m[0] > 0 for m in media):
                 break
             time.sleep(0.1)
+        job_url = page.locator("video").last.get_attribute("src").split("/media/")[0]
+        metadata = page.request.get(url + job_url).json()["result"]
+        expected_duration = metadata["duration_ms"] / 1000
+        assert metadata["hard_qc_passed"]
         page.get_by_label("Review note").fill(
             "Original and vertical media decoded in a simulated owner review."
         )
@@ -69,7 +75,13 @@ def exercise(url):
         page.get_by_role("heading", name="Control room").wait_for()
         width = page.evaluate("document.documentElement.scrollWidth")
         browser.close()
-    assert not errors and width == 390 and media == [[960, 540, 16], [1080, 1920, 11]]
+    assert not errors and width == 390 and media[0] == [960, 540, 16], (
+        errors,
+        width,
+        media,
+    )
+    assert media[1][:2] == [1080, 1920] and 0 < expected_duration <= 16
+    assert abs(media[1][2] - expected_duration) < 0.1, (media, expected_duration)
     return dict(
         creator_grant=True,
         uploaded=True,
@@ -122,7 +134,11 @@ if __name__ == "__main__":
         finally:
             import psutil
 
-            children = psutil.Process(proc.pid).children(recursive=True) if proc.poll() is None else []
+            children = (
+                psutil.Process(proc.pid).children(recursive=True)
+                if proc.poll() is None
+                else []
+            )
             proc.terminate()
             for child in children:
                 try:

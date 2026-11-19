@@ -48,6 +48,9 @@ const pages = {
   home: ["Control room", "grid"],
   sources: ["Live sources", "signal"],
   review: ["Clip library", "clips"],
+  discovery: ["World discovery", "pulse"],
+  montage: ["Launch montages", "film"],
+  schedule: ["Posting schedule", "send"],
   outbox: ["Publishing", "send"],
   analytics: ["Analytics", "chart"],
   activity: ["Activity log", "pulse"],
@@ -121,8 +124,8 @@ async function api(path, body) {
 }
 function nav() {
   for (const [selector, keys] of [
-    ["#primary", ["home", "sources", "review", "outbox", "analytics"]],
-    ["#secondary", ["activity", "settings"]],
+    ["#primary", ["home", "sources", "discovery", "review", "montage", "outbox"]],
+    ["#secondary", ["schedule", "analytics", "activity", "settings"]],
   ]) {
     $(selector).innerHTML = keys
       .map(
@@ -290,12 +293,19 @@ function settings() {
       "Studio management",
       btn("Capture settings", "limits", "settings", "ghost"),
     ) +
-    `<div class="settingsGrid">${panel("Operating profile", "settings", `<div class="panelBody">${kv("Environment", data.local ? "Local pilot" : "Cloud host")}${kv("Approval mode", data.mode)}${kv("Live capture limit", data.capacity)}${kv("Paid inference", "Disabled")}${kv("Editorial supervisor", "Owner review required")}</div>`)}${panel("Worker health", "pulse", `<div class="panelBody">${["capture", "distribution", "render"].map((k) => kv(k[0].toUpperCase() + k.slice(1), data.runtime[k] ? age(data.runtime[k].ts) : "Waiting")).join("")}${kv("Free media storage", data.runtime.render?.value.free_bytes ? (data.runtime.render.value.free_bytes / 1e9).toFixed(1) + " GB" : "Unknown")}</div>`)}</div><div class="sectionHead"><h2>Specialist responsibilities</h2></div><section class="panel"><ol class="roleList">${data.roles.map((r, i) => `<li><button class="link" data-do="role:A${String(i + 1).padStart(2, "0")}">${esc(r)} ${ic("arrow")}</button></li>`).join("")}</ol></section>`
+    `<div class="settingsGrid">${panel("Operating profile", "settings", `<div class="panelBody">${kv("Environment", data.local ? "Local pilot" : "Cloud host")}${kv("Approval mode", data.mode)}${kv("Live capture limit", data.capacity)}${kv("Paid inference", data.paid_inference_configured ? "Budget and source grants apply" : "Disabled")}${kv("Editorial supervisor", "Owner review required")}</div>`)}${panel("Worker health", "pulse", `<div class="panelBody">${["capture", "distribution", "render"].map((k) => kv(k[0].toUpperCase() + k.slice(1), data.runtime[k] ? age(data.runtime[k].ts) : "Waiting")).join("")}${kv("Free media storage", data.runtime.render?.value.free_bytes ? (data.runtime.render.value.free_bytes / 1e9).toFixed(1) + " GB" : "Unknown")}</div>`)}</div><div class="sectionHead"><h2>Specialist responsibilities</h2></div><section class="panel"><ol class="roleList">${data.roles.map((r, i) => `<li><button class="link" data-do="role:A${String(i + 1).padStart(2, "0")}">${esc(r)} ${ic("arrow")}</button></li>`).join("")}</ol></section>`
   );
 }
 function draw() {
   nav();
   document.title = pages[view][0] + " · Signalroom";
+  if (["discovery", "montage", "schedule"].includes(view)) {
+    const moduleName = view;
+    $("#main").innerHTML = head(pages[view][0], "Studio workspace") + '<div id="workspacePanel" aria-live="polite"></div>';
+    const node = $("#workspacePanel");
+    import("./" + moduleName + ".js").then(module => module.mount(node)).catch(e => {node.textContent = e.message;});
+    return;
+  }
   $("#main").innerHTML = {
     home,
     sources,
@@ -393,7 +403,7 @@ async function editForm(id) {
     "Adjust edit",
     form(
       "editForm",
-      `<input type="hidden" name="id" value="${j.id}"><input type="hidden" name="version" value="${j.version}"><label>Title or hook<input name="title" value="${esc(j.title)}" required></label><div class="two"><label>Start (ms)<input type="number" name="start_ms" min="0" value="${j.start_ms ?? ""}"></label><label>End (ms)<input type="number" name="end_ms" min="1" value="${j.end_ms ?? ""}"></label></div><label>Vertical layout<select name="layout"><option value="dual_view">Tracked action + full HUD</option><option value="fit">Full source with background</option></select></label><label>Timed captions (JSON, optional)<textarea name="captions" placeholder='[{"start_ms":1000,"end_ms":2000,"text":"…"}]'>${esc(JSON.stringify(j.options.caption_cues ?? []))}</textarea></label><label class="check"><input type="checkbox" name="burn" ${j.options.burn_captions ? "checked" : ""}> Burn captions in a reserved band</label><label class="check"><input type="checkbox" name="slow" ${j.options.slow_motion ? "checked" : ""}> Slow a supported high-frame-rate visual beat</label>`,
+      `<input type="hidden" name="id" value="${j.id}"><input type="hidden" name="version" value="${j.version}"><label>Title or hook<input name="title" value="${esc(j.title)}" required></label><div class="two"><label>Start (ms)<input type="number" name="start_ms" min="0" value="${j.start_ms ?? ""}"></label><label>End (ms)<input type="number" name="end_ms" min="1" value="${j.end_ms ?? ""}"></label></div><label>Vertical layout<select name="layout"><option value="dual_view">Tracked action + full HUD</option><option value="fit">Full source with background</option></select></label><label>Creator camera above gameplay (optional)<input name="facecam" placeholder="x, y, width, height (0–1)" value="${esc(j.options.facecam_region ? ['x','y','w','h'].map(k=>j.options.facecam_region[k]).join(', ') : '')}"></label><label>Timed captions (JSON, optional)<textarea name="captions" placeholder='[{"start_ms":1000,"end_ms":2000,"text":"…"}]'>${esc(JSON.stringify(j.options.caption_cues ?? []))}</textarea></label><label class="check"><input type="checkbox" name="burn" ${j.options.burn_captions ? "checked" : ""}> Burn captions in a reserved band</label><label class="check"><input type="checkbox" name="slow" ${j.options.slow_motion ? "checked" : ""}> Slow a supported high-frame-rate visual beat</label>`,
       "Render revision",
     ),
   );
@@ -525,6 +535,7 @@ document.addEventListener("input", (ev) => {
   }
 });
 document.addEventListener("submit", async (ev) => {
+  if (ev.target.closest("#workspacePanel")) return;
   ev.preventDefault();
   const f = ev.target,
     fd = new FormData(f),
@@ -600,6 +611,9 @@ document.addEventListener("submit", async (ev) => {
       };
       for (const k of ["start_ms", "end_ms"])
         if (v[k] !== "") body[k] = Number(v[k]);
+      const box = v.facecam.trim().split(",").map(Number);
+      if (v.facecam.trim() && (box.length!==4 || box.some(n=>!Number.isFinite(n)))) throw Error("Specify four normalized facecam coordinates.");
+      body.facecam_region = v.facecam.trim() ? {x:box[0],y:box[1],w:box[2],h:box[3]} : null;
       if (v.captions.trim()) body.caption_cues = JSON.parse(v.captions);
       await api("jobs/" + v.id + "/review", body);
       message = "Revision queued";
@@ -664,6 +678,7 @@ setInterval(async () => {
     !data ||
     loading ||
     document.hidden ||
+    ["discovery", "montage", "schedule"].includes(view) ||
     $("#dialog").open ||
     ["INPUT", "SELECT", "TEXTAREA"].includes(document.activeElement.tagName)
   )

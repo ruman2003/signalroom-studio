@@ -60,6 +60,9 @@ def http(method, url, headers, body=None):
         )
 
 
+PROVIDER_HTTPS = http
+
+
 def _id(value):
     if not isinstance(value, str) or not ID.fullmatch(value):
         raise Stop("BLOCKED", "invalid_identifier")
@@ -276,6 +279,7 @@ class OutboxStep:
                 return self.save("PENDING", "remote_processing", proof=proof)
         else:
             proof = self.api.reel(i["remote_id"])
+        proof["verification_transport"] = "provider_https" if self.transport is PROVIDER_HTTPS else "simulated"
         return self.save("VERIFIED", "remote_media_verified", proof=proof, session_url=None)
 
     def youtube(self, media, size):

@@ -1,0 +1,19 @@
+{
+  "source": "Generated 128x72 1 fps, 90 minutes, no audio; a rectangle appears at 5200 seconds",
+  "sha256": "501507ecd65a70eb6a6d1dd1091de385cbf7e75bd0a3f7324e4017fd7ff7c7aa",
+  "windows": {
+    "n": 270,
+    "ms": 5400000,
+    "last_ms": 5400000
+  },
+  "candidates": [
+    {
+      "category": "world_detail",
+      "status": "OBSERVED",
+      "peak_ms": 5205000
+    }
+  ],
+  "first_pass_seconds": 18.969,
+  "restart_seconds": 0.0,
+  "late_change_detected": true
+}

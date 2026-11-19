@@ -15,7 +15,7 @@ log = logging.getLogger("signalroom")
 
 @contextmanager
 def renewal(table, row_id, token):
-    if table not in {"jobs", "intents"}:
+    if table not in {"jobs", "intents", "montages"}:
         raise ValueError("Invalid lease table")
     stop = threading.Event()
 
@@ -55,7 +55,10 @@ def render_once():
         try:
             with db.engine.connect() as c:
                 source = db.grant(c, job["source_id"])
-            if not db.allowed(source) or job["grant_version"] != source["grant_version"]:
+            if (
+                not db.allowed(source)
+                or job["grant_version"] != source["grant_version"]
+            ):
                 raise ValueError("Source permission changed.")
             asset = db.DATA / "assets" / job["asset"]
             if db.digest_file(asset) != job["digest"]:
@@ -73,6 +76,30 @@ def render_once():
 
                 options["caption_cues"] = captions(asset)
                 options["caption_origin"] = "local_asr"
+            from . import discovery, grok
+
+            def fence(c):
+                if not db.one(
+                    c,
+                    "SELECT id FROM jobs WHERE id=:id AND lease=:lease AND leased_until>:ts",
+                    id=jid,
+                    lease=token,
+                    ts=db.now(),
+                ):
+                    raise ValueError("Render lease changed.")
+
+            aid = discovery.index_asset(
+                job,
+                asset,
+                cues=options.get("caption_cues") or [],
+                chat=options.get("chat_signals") or [],
+                fence=fence,
+            )
+            event = discovery.select_event(aid, options)
+            advisory = {"state": "NO_CANDIDATE"}
+            if event:
+                options["world_event"] = json.loads(event["data"])
+                advisory = grok.suggest(job, event, asset)
             result = render_job(
                 asset,
                 out,
@@ -83,7 +110,22 @@ def render_once():
                 capture_offset_ms=job["offset_ms"],
                 **options,
             )
-            state = "REVIEW" if result["hard_qc_passed"] and not result.get("editorial_blocked") else "PARKED"
+            result["evidence"]["discovery_index"] = {
+                "asset_id": aid,
+                "candidate_id": event["id"] if event else None,
+                "xai": advisory,
+            }
+            updated = out / "indexed-evidence.next.json"
+            updated.write_text(
+                json.dumps(result, ensure_ascii=False, indent=2, allow_nan=False),
+                encoding="utf-8",
+            )
+            updated.replace(out / "evidence.json")
+            state = (
+                "REVIEW"
+                if result["hard_qc_passed"] and not result.get("editorial_blocked")
+                else "PARKED"
+            )
             if result.get("editorial_blocked"):
                 reason = "The independent reviewer recorded defects. Inspect the evidence and revise."
             if not result["hard_qc_passed"]:
@@ -91,11 +133,17 @@ def render_once():
         except ValueError as exc:
             state, reason = "PARKED", str(exc)[:320]
         except Exception as exc:
-            state, reason = "FAILED", f"Processing failed ({type(exc).__name__}). See worker diagnostics."
+            state, reason = (
+                "FAILED",
+                f"Processing failed ({type(exc).__name__}). See worker diagnostics.",
+            )
             log.exception("Render failed for %s", jid)
         with db.transaction() as c:
             source = db.grant(c, job["source_id"], lock=True)
-            if not db.allowed(source) or job["grant_version"] != source["grant_version"]:
+            if (
+                not db.allowed(source)
+                or job["grant_version"] != source["grant_version"]
+            ):
                 state, reason = "PARKED", "Source permission changed."
             changed = db.execute(
                 c,
@@ -111,30 +159,84 @@ def render_once():
                 lease=token,
             ).rowcount
             if changed:
+                if result:
+                    db.execute(
+                        c,
+                        """INSERT INTO render_history VALUES (:j,:v,:folder,:r,:ts)
+                                ON CONFLICT(job_id,revision) DO NOTHING""",
+                        j=jid,
+                        v=job["version"] + 1,
+                        folder=token,
+                        r=json.dumps(result),
+                        ts=db.now(),
+                    )
                 db.audit(
-                    c, "Draft ready" if state == "REVIEW" else state.title(), jid, reason or job["title"]
+                    c,
+                    "Draft ready" if state == "REVIEW" else state.title(),
+                    jid,
+                    reason or job["title"],
                 )
                 if state == "REVIEW" and source["kind"] in {"upload", "url"}:
                     db.enqueue_alternates(c, job, result)
+                    if event and not json.loads(job["options"]):
+                        indexed = db.one(
+                            c, "SELECT * FROM discovery_assets WHERE id=:id", id=aid
+                        )
+                        selected = [event["peak_ms"]]
+                        for row in db.rows(
+                            c,
+                            "SELECT id,data FROM discovery_candidates WHERE asset_id=:a AND reviewed<>'DISMISSED' AND status<>'NOT_SHOWN' ORDER BY score DESC,peak_ms LIMIT 100",
+                            a=aid,
+                        ):
+                            other = json.loads(row["data"])
+                            if all(
+                                abs(other["peak_ms"] - p) >= 12000 for p in selected
+                            ):
+                                discovery.create_excerpt(
+                                    c,
+                                    indexed,
+                                    other["start_ms"],
+                                    other["end_ms"],
+                                    other["peak_ms"],
+                                    "discovery/" + row["id"],
+                                    job["title"] + " · discovery",
+                                )
+                                selected.append(other["peak_ms"])
+                            if len(selected) >= 6:
+                                break
     return True
 
 
-def publish_gate(c, row, payload):
+def publish_gate(c, row, payload, *, booking=False):
     job = db.one(c, "SELECT * FROM jobs WHERE id=:id", id=row["job_id"])
     source = db.grant(c, job["source_id"])
     enabled = db.one(c, "SELECT value FROM runtime WHERE id='publish_switch'")
-    configured = os.getenv("APPROVAL_MODE", "DRAFT_ONLY") == "HUMAN_APPROVAL"
+    mode = os.getenv("APPROVAL_MODE", "DRAFT_ONLY")
+    configured = mode in {"HUMAN_APPROVAL", "GUARDED_AUTOPUBLISH"}
+    authorized = job["state"] == "APPROVED"
+    if payload.get("guarded_policy_id"):
+        from .schedule_guard import dispatch_ok
+
+        authorized = mode == "GUARDED_AUTOPUBLISH" and dispatch_ok(
+            c, job, payload, booking=booking
+        )
     public_ok = (
-        payload["visibility"] == "private" or os.getenv("PUBLIC_POSTS_ENABLED", "false").lower() == "true"
+        payload["visibility"] == "private"
+        or os.getenv("PUBLIC_POSTS_ENABLED", "false").lower() == "true"
     )
-    if public_ok and payload["platform"] == "youtube" and payload["visibility"] == "public":
+    if (
+        public_ok
+        and payload["platform"] == "youtube"
+        and payload["visibility"] == "public"
+    ):
         proofs = db.rows(
             c,
             "SELECT payload FROM intents WHERE platform='youtube' AND account_id=:a AND state='VERIFIED'",
             a=payload["account_id"],
         )
         public_ok = any(
-            json.loads(p["payload"]).get("proof", {}).get("visibility") == "private" for p in proofs
+            json.loads(p["payload"]).get("proof", {}).get("visibility") == "private"
+            for p in proofs
         )
     return bool(
         configured
@@ -143,7 +245,7 @@ def publish_gate(c, row, payload):
         and db.allowed(source)
         and source["grant_version"] == job["grant_version"]
         and payload["platform"] in json.loads(source["destinations"])
-        and job["state"] == "APPROVED"
+        and authorized
         and job["version"] == payload["review_version"]
         and json.loads(job["result"]).get("hard_qc_passed")
     )
@@ -154,7 +256,9 @@ def distribute_once():
     from .distribution_runtime import cadence
 
     with db.transaction() as c:
-        suffix = " FOR UPDATE SKIP LOCKED" if db.engine.dialect.name == "postgresql" else ""
+        suffix = (
+            " FOR UPDATE SKIP LOCKED" if db.engine.dialect.name == "postgresql" else ""
+        )
         row = db.one(
             c,
             """SELECT * FROM intents WHERE state IN ('READY','PENDING','IN_FLIGHT') AND
@@ -175,7 +279,9 @@ def distribute_once():
 
     def gate():
         with db.engine.connect() as c:
-            current = db.one(c, "SELECT lease,leased_until FROM intents WHERE id=:id", id=row["id"])
+            current = db.one(
+                c, "SELECT lease,leased_until FROM intents WHERE id=:id", id=row["id"]
+            )
             valid = (
                 current["lease"] == token
                 and current["leased_until"] > db.now()
@@ -204,9 +310,14 @@ def distribute_once():
         except Exception:
             log.error("Distribution interrupted for %s", row["id"])
             with db.engine.connect() as c:
-                saved = db.one(c, "SELECT payload FROM intents WHERE id=:id", id=row["id"])
+                saved = db.one(
+                    c, "SELECT payload FROM intents WHERE id=:id", id=row["id"]
+                )
             result = json.loads(saved["payload"])
-            result.update(state="RECONCILE", reason="Interrupted publication requires reconciliation")
+            result.update(
+                state="RECONCILE",
+                reason="Interrupted publication requires reconciliation",
+            )
         with db.transaction() as c:
             delay = 600 if result["reason"] == "local_cadence" else 60
             if db.execute(
@@ -219,7 +330,12 @@ def distribute_once():
                 id=row["id"],
                 token=token,
             ).rowcount:
-                db.audit(c, "Destination " + result["state"].lower(), row["job_id"], row["platform"])
+                db.audit(
+                    c,
+                    "Destination " + result["state"].lower(),
+                    row["job_id"],
+                    row["platform"],
+                )
     return True
 
 
@@ -246,10 +362,19 @@ def capture_loop(stop):
         alignment = (
             None
             if first is None
-            else (round(1000 * first["received"]) - (first["end_ms"] - start_ms), end_ms - start_ms)
+            else (
+                round(1000 * first["received"]) - (first["end_ms"] - start_ms),
+                end_ms - start_ms,
+            )
         )
         db.import_file(
-            path, sid, s["name"], epoch=epoch, offset_ms=start_ms, expected_grant=grant, alignment=alignment
+            path,
+            sid,
+            s["name"],
+            epoch=epoch,
+            offset_ms=start_ms,
+            expected_grant=grant,
+            alignment=alignment,
         )
 
     sup = CaptureSupervisor(db.DATA / "capture", ingest)
@@ -261,18 +386,27 @@ def capture_loop(stop):
                 sup.ttl = settings["buffer_minutes"] * 60
                 sources = db.rows(
                     c,
-                    """SELECT * FROM sources WHERE kind='live' AND active=1 AND revoked=0
-                              AND grant_until>:ts ORDER BY priority DESC,created""",
+                    """SELECT * FROM sources s WHERE kind='live' AND active=1 AND revoked=0
+                              AND grant_until>:ts AND COALESCE((SELECT state FROM stream_transitions tr
+                              WHERE tr.source_id=s.id AND tr.grant_version=s.grant_version
+                              ORDER BY effective_ms DESC,notified_ms DESC LIMIT 1),'online')<>'offline'
+                              ORDER BY priority DESC,created""",
                     ts=db.now(),
                 )
             permitted, issues = [], []
             for source in sources:
                 try:
-                    permitted.append(LiveSource(source["id"], source["locator"], source["grant_version"]))
+                    permitted.append(
+                        LiveSource(
+                            source["id"], source["locator"], source["grant_version"]
+                        )
+                    )
                 except CaptureError as exc:
                     issues.append({"source_id": source["id"], "state": str(exc)})
             overflow = sup.sync(permitted)
-            issues.extend({"source_id": sid, "state": "CAPACITY_LIMIT"} for sid in overflow)
+            issues.extend(
+                {"source_id": sid, "state": "CAPACITY_LIMIT"} for sid in overflow
+            )
             db.heartbeat("capture", sup.health() + issues)
             stop.wait(2)
     finally:
@@ -287,11 +421,30 @@ def service(kind, stop):
             if kind == "capture":
                 capture_loop(stop)
             elif kind == "render":
-                if not render_once():
+                from .discovery import backfill_once
+                from .montage import process_once
+
+                rendered = render_once()
+                recovered = backfill_once()
+                compiled = process_once()
+                from .youtube_watch import archive_once
+
+                archived = archive_once()
+                if not any((rendered, recovered, compiled, archived)):
                     stop.wait(2)
             elif kind == "distribution":
+                from .schedule_queue import guarded_once
+
                 sent = distribute_once()
-                if not analytics_once() and not sent:
+                observed = analytics_once()
+                queued = guarded_once()
+                from .youtube_watch import scan_once
+
+                scan_once()
+                from .youtube_chat import poll_once as poll_chat
+
+                poll_chat()
+                if not queued and not observed and not sent:
                     stop.wait(5)
         except Exception:
             log.exception("%s worker iteration failed", kind)

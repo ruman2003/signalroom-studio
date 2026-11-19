@@ -29,7 +29,9 @@ def feed(root, src, clip, duration, segment_seconds, bitrate, errors):
         folder = root / "inbox" / src.source_id / str(uuid.uuid4())
         folder.mkdir(parents=True)
         (folder / "grant.json").write_text(
-            json.dumps({"source_id": src.source_id, "rights_version": src.rights_version})
+            json.dumps(
+                {"source_id": src.source_id, "rights_version": src.rights_version}
+            )
         )
         command = [
             "ffmpeg",
@@ -86,13 +88,21 @@ def feed(root, src, clip, duration, segment_seconds, bitrate, errors):
             subprocess.run(command, check=True, capture_output=True, timeout=span + 60)
         except (OSError, subprocess.SubprocessError) as err:
             errors.append(
-                {"source_id": src.source_id, "stage": "fixture_sender", "error": type(err).__name__}
+                {
+                    "source_id": src.source_id,
+                    "stage": "fixture_sender",
+                    "error": type(err).__name__,
+                }
             )
             return
 
 
 def run(args):
-    if not 4 <= args.seconds <= 86400 or not 1 <= args.segment <= 6 or not 1 <= args.window <= 60:
+    if (
+        not 4 <= args.seconds <= 86400
+        or not 1 <= args.segment <= 6
+        or not 1 <= args.window <= 60
+    ):
         raise ValueError("Invalid run duration, segment or window length")
     probe_file(args.fixture)
     if args.editor:
@@ -104,16 +114,29 @@ def run(args):
     except ImportError:
         psutil, process = None, None
     os.environ["MAX_LIVE_SOURCES"] = str(args.streams)
-    errors, spans, queue_age, render_time, cpu, ram, disk, steal = [], [], [], [], [], [], [], []
+    errors, spans, queue_age, render_time, cpu, ram, disk, steal = (
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+    )
     producer_finished = threading.Event()
     pending = queue.Queue()
+    backlog = []
     start = time.monotonic()
     specs = [
-        LiveSource(f"replay-{i + 1}", f"spool://replay-{i + 1}", "fixture-grant") for i in range(args.streams)
+        LiveSource(f"replay-{i + 1}", f"spool://replay-{i + 1}", "fixture-grant")
+        for i in range(args.streams)
     ]
     counts = {s.source_id: 0 for s in specs}
     qc = {s.source_id: 0 for s in specs}
-    with tempfile.TemporaryDirectory(prefix="signalroom-load-", dir=args.scratch) as temp:
+    with tempfile.TemporaryDirectory(
+        prefix="signalroom-load-", dir=args.scratch
+    ) as temp:
         root = Path(temp)
         initial_free = shutil.disk_usage(root).free
         work = root / "analysis"
@@ -135,13 +158,38 @@ def run(args):
                 out = work / path.stem
                 try:
                     if args.editor:
+                        from studio.world_analysis import index_features
+                        from studio.editor_io import probe
+
+                        duration = probe(path).duration_ms
+                        candidates = []
+                        for lo in range(0, duration, 20000):
+                            batch = index_features(
+                                path, lo, min(lo + 20000, duration), cues=[], chat=[]
+                            )
+                            candidates.extend(batch["candidates"])
+                        event = max(
+                            candidates, key=lambda e: e["rank_score"], default=None
+                        )
                         result = render_job(
-                            path, out, title="Night run", source_id=sid, capture_epoch=epoch, width=args.width
+                            path,
+                            out,
+                            title="Night run",
+                            source_id=sid,
+                            capture_epoch=epoch,
+                            width=args.width,
+                            world_event=event,
                         )
                         if result["hard_qc_passed"]:
                             qc[sid] += 1
                         else:
-                            errors.append({"source_id": sid, "stage": "hard_qc", "error": "FAILED"})
+                            errors.append(
+                                {
+                                    "source_id": sid,
+                                    "stage": "hard_qc",
+                                    "error": "FAILED",
+                                }
+                            )
                     else:
                         # Decode frames through the full window, including the last GOP.
                         subprocess.run(
@@ -174,7 +222,9 @@ def run(args):
                             "source_id": sid,
                             "stage": "analysis",
                             "error": type(err).__name__,
-                            "reason": str(err)[:160] if isinstance(err, ValueError) else None,
+                            "reason": str(err)[:160]
+                            if isinstance(err, ValueError)
+                            else None,
                         }
                     )
                 finally:
@@ -195,12 +245,22 @@ def run(args):
         )
         senders = [
             threading.Thread(
-                target=feed, args=(root, s, args.fixture, args.seconds, args.segment, args.bitrate, errors)
+                target=feed,
+                args=(
+                    root,
+                    s,
+                    args.fixture,
+                    args.seconds,
+                    args.segment,
+                    args.bitrate,
+                    errors,
+                ),
             )
             for s in specs
         ]
 
         def sample():
+            backlog.append(pending.qsize())
             if psutil:
                 cpu.append(psutil.cpu_percent())
                 machine = psutil.cpu_times_percent()
@@ -244,7 +304,9 @@ def run(args):
         with sup.ledger.db() as db:
             gaps = [
                 dict(r)
-                for r in db.execute("SELECT source,code,COUNT(*) AS count FROM incident GROUP BY source,code")
+                for r in db.execute(
+                    "SELECT source,code,COUNT(*) AS count FROM incident GROUP BY source,code"
+                )
             ]
             totals = [
                 dict(r)
@@ -255,8 +317,14 @@ def run(args):
             not errors
             and all(counts.values())
             and len(totals) == args.streams
-            and all(t["epochs"] >= 2 and abs(t["captured_ms"] - args.seconds * 1000) <= 500 for t in totals)
-            and all(r.get("pending_segments", -1) == 0 and r.get("parked_segments", -1) == 0 for r in status)
+            and all(
+                t["epochs"] >= 2 and abs(t["captured_ms"] - args.seconds * 1000) <= 500
+                for t in totals
+            )
+            and all(
+                r.get("pending_segments", -1) == 0 and r.get("parked_segments", -1) == 0
+                for r in status
+            )
         )
         return {
             "evidence": "SIMULATED_LOCAL_REPLAY",
@@ -270,8 +338,19 @@ def run(args):
             "wall_seconds": round(time.monotonic() - start, 3),
             "host": platform.platform(),
             "logical_cpus": os.cpu_count(),
-            "ffmpeg": subprocess.check_output(["ffmpeg", "-version"], text=True).splitlines()[0],
+            "ffmpeg": subprocess.check_output(
+                ["ffmpeg", "-version"], text=True
+            ).splitlines()[0],
             "processed_windows": counts,
+            "peak_pending_windows": max(backlog, default=0),
+            "source_gb_per_day_at_measured_bitrate": {
+                t["source"]: round(
+                    t["received_bytes"] * 86400 / (t["captured_ms"] / 1000) / 1e9, 3
+                )
+                for t in totals
+                if t["captured_ms"] > 0
+            },
+            "external_media_egress_bytes": 0,
             "hard_qc_passes": qc if args.editor else None,
             "measured_coverage_seconds": sum(spans),
             "pending_to_analysis_p95_seconds": percentile(queue_age),
@@ -299,7 +378,11 @@ if __name__ == "__main__":
     parser.add_argument("--editor", action="store_true")
     parser.add_argument("--width", type=int, choices=(360, 720, 1080), default=1080)
     parser.add_argument("--fixture", type=Path, default=Path("fixtures/night-run.mp4"))
-    parser.add_argument("--scratch", type=Path, help="Parent of a new temporary spool on the target volume")
+    parser.add_argument(
+        "--scratch",
+        type=Path,
+        help="Parent of a new temporary spool on the target volume",
+    )
     parser.add_argument("--report", type=Path)
     args = parser.parse_args()
     report = run(args)

@@ -17,7 +17,15 @@ from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse, Res
 from fastapi.staticfiles import StaticFiles
 
 from . import store as db
-from .contracts import CaptureSettings, ImportURL, Login, Publish, Review, Source, SourceAction
+from .contracts import (
+    CaptureSettings,
+    ImportURL,
+    Login,
+    Publish,
+    Review,
+    Source,
+    SourceAction,
+)
 
 PRODUCTION = os.getenv("APP_ENV", "development") == "production"
 SECRET = os.getenv("DASHBOARD_TOKEN") or secrets.token_urlsafe(40)
@@ -29,12 +37,20 @@ STATIC = db.ROOT / "studio/static"
 @asynccontextmanager
 async def lifespan(app):
     if PRODUCTION and len(os.getenv("DASHBOARD_TOKEN", "")) < 32:
-        raise RuntimeError("Production requires a dashboard token of at least 32 characters")
+        raise RuntimeError(
+            "Production requires a dashboard token of at least 32 characters"
+        )
     db.initialize()
     yield
 
 
-app = FastAPI(title="Signalroom", lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
+app = FastAPI(
+    title="Signalroom",
+    lifespan=lifespan,
+    docs_url=None,
+    redoc_url=None,
+    openapi_url=None,
+)
 
 
 def fail(message, status=400):
@@ -49,7 +65,9 @@ def session(expiry):
 def valid(cookie):
     try:
         ts = int(cookie.split(".")[0])
-        return db.now() < ts <= db.now() + 43200 and hmac.compare_digest(session(ts), cookie)
+        return db.now() < ts <= db.now() + 43200 and hmac.compare_digest(
+            session(ts), cookie
+        )
     except (ValueError, TypeError, AttributeError):
         return False
 
@@ -68,11 +86,18 @@ def local(request):
 async def security(request, call_next):
     path = request.url.path
     if not PRODUCTION and request.url.hostname not in LOCAL:
-        return JSONResponse({"detail": "Use the loopback studio address."}, status_code=403)
+        return JSONResponse(
+            {"detail": "Use the loopback studio address."}, status_code=403
+        )
     if path == "/api/upload":
         length = request.headers.get("content-length", "")
-        if not length.isdigit() or int(length) > (int(os.getenv("MAX_UPLOAD_MB", "500")) + 1) * 1024**2:
-            return JSONResponse({"detail": "Upload size unavailable or above limit."}, status_code=413)
+        if (
+            not length.isdigit()
+            or int(length) > (int(os.getenv("MAX_UPLOAD_MB", "500")) + 1) * 1024**2
+        ):
+            return JSONResponse(
+                {"detail": "Upload size unavailable or above limit."}, status_code=413
+            )
     if request.method not in {"GET", "HEAD", "OPTIONS"} and path != "/hooks/twitch":
         origin = request.headers.get("origin")
         if request.headers.get("x-studio-action") != "owner" or (
@@ -123,7 +148,10 @@ def login(request: Request, body: Login):
 
 @app.get("/api/session")
 def session_status(request: Request):
-    return {"signed_in": valid(request.cookies.get("studio_session")), "local": local(request)}
+    return {
+        "signed_in": valid(request.cookies.get("studio_session")),
+        "local": local(request),
+    }
 
 
 @app.get("/healthz")
@@ -148,7 +176,11 @@ async def twitch_event(request: Request):
         fail("Notification authorization failed", 403)
     except (KeyError, ValueError, TypeError):
         fail("Invalid notification")
-    return PlainTextResponse(challenge) if challenge is not None else Response(status_code=204)
+    return (
+        PlainTextResponse(challenge)
+        if challenge is not None
+        else Response(status_code=204)
+    )
 
 
 @app.get("/")
@@ -187,6 +219,7 @@ def source_summary(s):
                 "game",
                 "kind",
                 "grant_until",
+                "grant_version",
                 "active",
                 "revoked",
                 "priority",
@@ -217,7 +250,10 @@ def job_summary(j):
                 "offset_ms",
             )
         },
-        **{k: res.get(k) for k in ("duration_ms", "start_ms", "end_ms", "hard_qc_passed")},
+        **{
+            k: res.get(k)
+            for k in ("duration_ms", "start_ms", "end_ms", "hard_qc_passed")
+        },
         "has_video": bool(res.get("video")),
         "has_poster": bool(res.get("poster")),
     }
@@ -238,27 +274,46 @@ def overview():
         for intent in intents:
             private = json.loads(intent.pop("payload"))
             intent.update(
-                {k: private.get(k) for k in ("reason", "remote_id", "visibility", "container_id", "proof")}
+                {
+                    k: private.get(k)
+                    for k in (
+                        "reason",
+                        "remote_id",
+                        "visibility",
+                        "container_id",
+                        "proof",
+                    )
+                }
             )
-        obs = db.rows(c, "SELECT intent_id,ts,data FROM observations ORDER BY ts DESC LIMIT 50")
+        obs = db.rows(
+            c, "SELECT intent_id,ts,data FROM observations ORDER BY ts DESC LIMIT 50"
+        )
         counts = {
-            r["state"]: r["n"] for r in db.rows(c, "SELECT state,COUNT(*) AS n FROM jobs GROUP BY state")
+            r["state"]: r["n"]
+            for r in db.rows(c, "SELECT state,COUNT(*) AS n FROM jobs GROUP BY state")
         }
     return {
         "jobs": list(map(job_summary, jobs)),
         "sources": list(map(source_summary, sources)),
         "counts": counts,
-        "runtime": {r["id"]: {"ts": r["ts"], "value": json.loads(r["value"])} for r in runtime},
+        "runtime": {
+            r["id"]: {"ts": r["ts"], "value": json.loads(r["value"])} for r in runtime
+        },
         "activity": events,
         "intents": intents,
         "metrics": [{**r, "data": json.loads(r["data"])} for r in obs],
         "mode": os.getenv("APPROVAL_MODE", "DRAFT_ONLY"),
+        "paid_inference_configured": bool(os.getenv("XAI_API_KEY"))
+        and os.getenv("MONTHLY_AI_BUDGET", "0") != "0",
         "roles": ROLES,
         "now": db.now(),
         "capacity": settings["slots"],
         "capture_settings": settings,
         "destinations": {
-            p: bool(os.getenv(p.upper() + "_ACCESS_TOKEN") or os.getenv(p.upper() + "_OAUTH_FILE"))
+            p: bool(
+                os.getenv(p.upper() + "_ACCESS_TOKEN")
+                or os.getenv(p.upper() + "_OAUTH_FILE")
+            )
             for p in ("youtube", "instagram")
         },
         "local": not PRODUCTION,
@@ -270,7 +325,9 @@ def new_source(body: Source):
     if body.grant_until <= db.now():
         fail("Permission must have a future expiry.")
     locator = body.locator
-    if body.kind in ("live", "url") and not (body.kind == "live" and locator == "spool"):
+    if body.kind in ("live", "url") and not (
+        body.kind == "live" and locator == "spool"
+    ):
         from .capture_net import validate_url
 
         validate_url(locator)
@@ -320,11 +377,17 @@ def change_source(sid: str, body: SourceAction):
             db.execute(c, "UPDATE sources SET active=0 WHERE id=:id", id=sid)
         elif body.action == "revoke":
             db.execute(
-                c, "UPDATE sources SET revoked=1,active=0,grant_version=:v WHERE id=:id", v=db.uid(), id=sid
+                c,
+                "UPDATE sources SET revoked=1,active=0,grant_version=:v WHERE id=:id",
+                v=db.uid(),
+                id=sid,
             )
         else:
             db.execute(
-                c, "UPDATE sources SET priority=:p WHERE id=:id", p=1 if s["priority"] == 2 else 2, id=sid
+                c,
+                "UPDATE sources SET priority=:p WHERE id=:id",
+                p=1 if s["priority"] == 2 else 2,
+                id=sid,
             )
         db.audit(c, "Source " + body.action, sid, s["name"])
     return {"ok": True}
@@ -350,7 +413,10 @@ def set_capture_settings(body: CaptureSettings):
             v=body.model_dump_json(),
         )
         db.audit(
-            c, "Capture settings updated", "studio", f"{body.slots} slots, {body.buffer_minutes} minute ring"
+            c,
+            "Capture settings updated",
+            "studio",
+            f"{body.slots} slots, {body.buffer_minutes} minute ring",
         )
     return {"ok": True}
 
@@ -385,7 +451,11 @@ def upload(
             header = f.read(16)
         if not (header[4:8] == b"ftyp" or header.startswith(bytes.fromhex("1a45dfa3"))):
             fail("Upload an MP4, MOV, WebM or Matroska video.", 415)
-        return {"id": db.import_file(path, source_id, title, expected_grant=src["grant_version"])}
+        return {
+            "id": db.import_file(
+                path, source_id, title, expected_grant=src["grant_version"]
+            )
+        }
     finally:
         path.unlink(missing_ok=True)
         file.file.close()
@@ -402,7 +472,11 @@ def import_url(body: ImportURL):
     path = db.DATA / (db.uid() + ".mp4")
     try:
         download_url(src["locator"], path)
-        return {"id": db.import_file(path, src["id"], body.title, expected_grant=src["grant_version"])}
+        return {
+            "id": db.import_file(
+                path, src["id"], body.title, expected_grant=src["grant_version"]
+            )
+        }
     finally:
         path.unlink(missing_ok=True)
 
@@ -433,7 +507,11 @@ def media_path(j, kind):
     if kind == "source":
         return db.DATA / "assets" / j["asset"]
     name = "captions.srt" if kind == "captions" and r.get("video") else r.get(kind, "")
-    if kind not in {"video", "poster", "captions"} or not name or Path(name).name != name:
+    if (
+        kind not in {"video", "poster", "captions"}
+        or not name
+        or Path(name).name != name
+    ):
         fail("Media unavailable.", 404)
     return db.DATA / "renders" / j["id"] / j["result_dir"] / name
 
@@ -442,13 +520,17 @@ def media_path(j, kind):
 def media(jid: str, kind: str):
     with db.engine.connect() as c:
         j = get_job(c, jid)
-        if not db.allowed(db.grant(c, j["source_id"])):
+        grant = db.grant(c, j["source_id"])
+        if not db.allowed(grant) or grant["grant_version"] != j["grant_version"]:
             fail("Source permission expired or revoked.", 403)
     path = media_path(j, kind)
     if not path.is_file():
         fail("Media unavailable.", 404)
     return FileResponse(
-        path, media_type={"poster": "image/jpeg", "captions": "application/x-subrip"}.get(kind, "video/mp4")
+        path,
+        media_type={"poster": "image/jpeg", "captions": "application/x-subrip"}.get(
+            kind, "video/mp4"
+        ),
     )
 
 
@@ -466,7 +548,11 @@ def review(jid: str, body: Review):
         result = json.loads(j["result"])
         opts = json.loads(j["options"])
         if body.action == "approve":
-            if j["state"] != "REVIEW" or not result.get("hard_qc_passed") or len(body.reason) < 3:
+            if (
+                j["state"] != "REVIEW"
+                or not result.get("hard_qc_passed")
+                or len(body.reason) < 3
+            ):
                 fail("Technical QC and an owner review note are required.", 409)
             state = "APPROVED"
         elif body.action == "reject":
@@ -474,14 +560,30 @@ def review(jid: str, body: Review):
                 fail("Record the review defect.")
             state = "REJECTED"
         else:
-            if body.end_ms is not None and body.start_ms is not None and body.end_ms <= body.start_ms:
+            if (
+                body.end_ms is not None
+                and body.start_ms is not None
+                and body.end_ms <= body.start_ms
+            ):
                 fail("End must follow start.")
             opts.update(
                 body.model_dump(
-                    include={"start_ms", "end_ms", "layout", "caption_cues", "burn_captions", "slow_motion"},
+                    include={
+                        "start_ms",
+                        "end_ms",
+                        "layout",
+                        "caption_cues",
+                        "burn_captions",
+                        "slow_motion",
+                    },
                     exclude_none=True,
                 )
             )
+            if "facecam_region" in body.model_fields_set:
+                region = body.facecam_region
+                if region and (region.x + region.w > 1 or region.y + region.h > 1):
+                    fail("Facecam rectangle must fit inside the source frame.")
+                opts["facecam_region"] = region.model_dump() if region else None
             state = "QUEUED"
         db.execute(
             c,
@@ -489,7 +591,9 @@ def review(jid: str, body: Review):
                     reason=:reason,updated=:ts,attempts=0 WHERE id=:id""",
             state=state,
             id=jid,
-            title=body.title if body.action == "regenerate" and body.title else j["title"],
+            title=body.title
+            if body.action == "regenerate" and body.title
+            else j["title"],
             opts=json.dumps(opts),
             reason=body.reason,
             ts=db.now(),
@@ -500,77 +604,18 @@ def review(jid: str, body: Review):
 
 @app.post("/api/jobs/{jid}/publish")
 def publish(jid: str, body: Publish):
-    from .worker import publish_gate
+    from .schedule_queue import queue
+    from .schedule_plan import lock_platform
 
     with db.transaction() as c:
+        lock_platform(c, body.platform)
         j = get_job(c, jid, lock=True)
-        acct = os.getenv("YOUTUBE_CHANNEL_ID" if body.platform == "youtube" else "INSTAGRAM_ACCOUNT_ID", "")
-        if not acct:
-            fail("NEEDS_AUTH · Configure the destination account.", 409)
-        if body.platform == "instagram" and body.visibility != "public":
-            fail("Instagram requires explicit public visibility.", 409)
-        existing = db.one(
-            c,
-            "SELECT id,state FROM intents WHERE job_id=:id AND platform=:p AND account_id=:a",
-            id=jid,
-            p=body.platform,
-            a=acct,
-        )
-        if existing:
-            return existing
-        iid = db.uid()
-        p = {
-            "intent_id": iid,
-            "platform": body.platform,
-            "account_id": acct,
-            "visibility": body.visibility,
-            "review_version": body.version,
-            "state": "READY",
-            "event_id": jid,
-        }
-        if not publish_gate(c, {"job_id": jid}, p):
-            fail("Publication is blocked by approval, source rights, visibility, or draft mode.", 409)
-        path = media_path(j, "video")
-        digest = db.digest_file(path)
-        approved = json.loads(j["result"])
-        if not hmac.compare_digest(digest, approved.get("evidence", {}).get("output_sha256", "")):
-            fail("Approved render hash mismatch.", 409)
-        prior = db.one(
-            c,
-            """SELECT id FROM publication_artifacts WHERE digest=:digest AND platform=:platform
-                       AND account_id=:acct""",
-            digest=digest,
-            platform=body.platform,
-            acct=acct,
-        )
-        if prior:
-            fail("This reviewed artifact already has a destination intent.", 409)
-        copy = approved.get("evidence", {}).get("copy", {})
-        caption = " ".join([copy.get("caption") or j["title"], *copy.get("hashtags", [])]).strip()
-        p.update(media_path=str(path), media_sha256=digest, title=j["title"], caption=caption)
-        if body.platform == "instagram":
-            p["media_url"] = os.getenv("INSTAGRAM_MEDIA_ORIGIN", "").rstrip("/") + "/" + digest + ".mp4"
-        db.execute(
-            c,
-            "INSERT INTO intents VALUES (:id,:jid,:platform,:account,'READY',:payload,'',0,:next,:ts)",
-            id=iid,
-            jid=jid,
-            platform=body.platform,
-            account=acct,
-            payload=json.dumps(p),
-            next=max(body.schedule_at, db.now()),
-            ts=db.now(),
-        )
-        db.execute(
-            c,
-            "INSERT INTO publication_artifacts VALUES (:digest,:platform,:acct,:id)",
-            digest=digest,
-            platform=body.platform,
-            acct=acct,
-            id=iid,
-        )
-        db.audit(c, "Publication queued", jid, body.platform + " · " + body.visibility)
-        return {"id": iid, "state": "READY"}
+        try:
+            return queue(
+                c, j, body.platform, body.visibility, body.version, body.schedule_at
+            )
+        except ValueError as exc:
+            fail(str(exc), 409)
 
 
 @app.post("/api/publishing/pause")
@@ -585,7 +630,9 @@ def stop_publishing():
 def resume_publishing():
     db.heartbeat("publish_switch", True)
     with db.transaction() as c:
-        db.audit(c, "Publishing resumed", "studio", "Owner reopened the publication gate")
+        db.audit(
+            c, "Publishing resumed", "studio", "Owner reopened the publication gate"
+        )
     return {"paused": False}
 
 
@@ -597,9 +644,15 @@ def retry_publishing(iid: str):
         if not row:
             fail("Intent not found.", 404)
         p = json.loads(row["payload"])
-        if row["leased_until"] > db.now() or row["state"] not in {"NEEDS_AUTH", "BLOCKED", "RECONCILE"}:
+        if row["leased_until"] > db.now() or row["state"] not in {
+            "NEEDS_AUTH",
+            "BLOCKED",
+            "RECONCILE",
+        }:
             fail("This intent cannot be retried in its current state.", 409)
-        if row["state"] == "RECONCILE" and not (p.get("remote_id") or p.get("session_url")):
+        if row["state"] == "RECONCILE" and not (
+            p.get("remote_id") or p.get("session_url")
+        ):
             fail(
                 "No remote receipt or resumable session is available. Keep this intent parked for manual reconciliation.",
                 409,
@@ -624,7 +677,9 @@ def delivery(digest: str, intent: str, expiry: int, sig: str):
     if not PRODUCTION or not authorized(intent, digest, expiry, sig):
         fail("Delivery unavailable.", 404)
     with db.engine.connect() as c:
-        row = db.one(c, "SELECT * FROM intents WHERE id=:id AND platform='instagram'", id=intent)
+        row = db.one(
+            c, "SELECT * FROM intents WHERE id=:id AND platform='instagram'", id=intent
+        )
         if not row or row["state"] not in {"READY", "PENDING", "IN_FLIGHT"}:
             fail("Delivery unavailable.", 404)
         p = json.loads(row["payload"])
@@ -633,4 +688,17 @@ def delivery(digest: str, intent: str, expiry: int, sig: str):
         path = media_path(get_job(c, row["job_id"]), "video")
     if not path.is_file() or db.digest_file(path) != digest:
         fail("Delivery unavailable.", 404)
-    return FileResponse(path, media_type="video/mp4", headers={"Cache-Control": "private, no-store"})
+    return FileResponse(
+        path, media_type="video/mp4", headers={"Cache-Control": "private, no-store"}
+    )
+
+
+from .discovery_api import router as discovery_router
+from .montage import router as montage_router
+from .schedule_api import router as schedule_router
+from .youtube_watch import router as youtube_router
+
+app.include_router(discovery_router)
+app.include_router(montage_router)
+app.include_router(schedule_router)
+app.include_router(youtube_router)

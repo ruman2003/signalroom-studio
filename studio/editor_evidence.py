@@ -58,9 +58,13 @@ def attach_receipts(evidence, elapsed):
         "outstanding": evidence["unresolved_editorial_defects"],
     }
     blocked = not review["technical"]["passed"] or bool(review["outstanding"])
+    indexed=evidence.get("world_event")
+    context=({"source_probe":evidence["source_probe"],"summary":indexed["summary"],"status":indexed["status"],
+              "observations":indexed["evidence"]} if indexed else evidence["source_probe"])
     choices = [
-        ("A02", "scout-motion-sound.v1", sources, "candidate", ["MULTISIGNAL_UNION"], []),
-        ("A03", "local-demux.v1", evidence["source_probe"], "observed", ["PROBED_CONTAINER"], []),
+        ("A02", "world.index.v1" if indexed else "scout-motion-sound.v1", sources, "candidate", ["MULTISIGNAL_UNION"], []),
+        ("A03", "source-grounding.v1" if indexed else "local-demux.v1", context,
+         indexed["status"].lower() if indexed else "observed", ["SOURCE_OBSERVATIONS"] if indexed else ["PROBED_CONTAINER"], []),
         (
             "A04",
             "chronological-boundaries.v1",
