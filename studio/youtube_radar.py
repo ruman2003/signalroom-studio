@@ -74,24 +74,15 @@ def feed(name):
     if out:
         try:
             s = get("https://www.youtube.com/channel/" + cid)
-            vanity = re.search(
-                r'"vanityChannelUrl":"https://(?:www\.)?youtube\.com/(@[^"/]+)"',
-                s,
-                re.I,
-            )
-            m = (
-                re.search(
-                    r'"subtitle":\{"content":"[^"]{0,12}'
-                    + re.escape(vanity[1])
-                    + r'[^"]{1,20}?('
-                    + NUM
-                    + r") subscribers",
-                    s,
-                    re.I,
-                )
-                if vanity
-                else None
-            )
+            marker = "var ytInitialData = "
+            _, found, payload = s.partition(marker)
+            header = {}
+            if found:
+                try:
+                    header = json.JSONDecoder().raw_decode(payload)[0].get("header", {})
+                except ValueError:
+                    pass
+            m = re.search("(" + NUM + r") subscribers", json.dumps(header), re.I)
             for row in out:
                 row["subscribers"] = number(m[1]) if m else None
         except httpx.HTTPError:
