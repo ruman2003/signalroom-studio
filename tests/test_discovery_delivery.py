@@ -149,3 +149,75 @@ def test_index_mark_recovery_and_grok(ledger, monkeypatch):
             == "REVIEW_REQUIRED"
         )
     assert calls == ["vision"]
+
+
+def test_versioned_creator_archive_autoqueue_and_split(ledger):
+    import os
+    import subprocess
+    from unittest.mock import patch
+    from studio.youtube_radar import enqueue_permitted
+
+    video = "zabcdefghij"
+    with db.transaction() as c:
+        sid = db.register(
+            c,
+            "Creator",
+            "url",
+            "",
+            "https://fixture.invalid/original/{video_id}.mp4",
+            "Fixture permission",
+            db.now() + 500,
+            [],
+        )
+        version = db.grant(c, sid)["grant_version"]
+    data = {
+        "checked_at": db.now(),
+        "videos": [
+            {
+                "id": video,
+                "channel_id": "creator",
+                "published": "2026-11-19",
+                "title": "GTA VI",
+                "creator": "Creator",
+                "views": 2,
+                "priority": 80,
+            }
+        ],
+    }
+    with patch.dict(
+        os.environ,
+        YOUTUBE_ARCHIVE_GRANTS=json.dumps(
+            {"creator": {"source_id": sid, "grant_version": version}}
+        ),
+    ):
+        enqueue_permitted(data)
+        enqueue_permitted(data)
+    with db.engine.connect() as c:
+        assert db.one(c, "SELECT COUNT(*) AS n FROM archive_links")["n"] == 1
+    path = db.DATA / "six.mp4"
+    subprocess.run(
+        [
+            "ffmpeg",
+            "-v",
+            "error",
+            "-f",
+            "lavfi",
+            "-i",
+            "color=red:s=128x72:r=10",
+            "-t",
+            "6",
+            "-g",
+            "10",
+            "-c:v",
+            "libx264",
+            str(path),
+        ],
+        check=True,
+    )
+    item = dict(video_id=video, title="GTA VI", source_id=sid, grant_version=version)
+    assert yt.import_archive(path, item, 2) == yt.import_archive(path, item, 2)
+    with db.engine.connect() as c:
+        assert [
+            r["offset_ms"]
+            for r in db.rows(c, "SELECT offset_ms FROM jobs ORDER BY offset_ms")
+        ] == [0, 2000, 4000]

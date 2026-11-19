@@ -250,13 +250,7 @@ def archive_once(fetch=download_url):
         if item["attempts"] >= 3:
             raise ValueError("Archive retry limit")
         fetch(src["locator"].replace("{video_id}", item["video_id"]), path)
-        job = db.import_file(
-            path,
-            src["id"],
-            item["title"][:120],
-            epoch="youtube-" + item["video_id"],
-            expected_grant=item["grant_version"],
-        )
+        job = import_archive(path, item)
         state, reason = "INDEX_QUEUED", ""
     except (OSError, ValueError, RuntimeError) as exc:
         state, reason = "FAILED", type(exc).__name__
@@ -273,3 +267,65 @@ def archive_once(fetch=download_url):
             l=lease,
         )
     return True
+
+
+def import_archive(path, item, segment_seconds=1800):
+    """Queue one source-backed job per part of a long authorized recording."""
+    import csv
+    import tempfile
+    from pathlib import Path
+    from .capture_net import probe_file
+    from .editor_io import ffmpeg, local, execute
+
+    def ingest(part, offset):
+        return db.import_file(
+            part,
+            item["source_id"],
+            item["title"][:120],
+            epoch="youtube-" + item["video_id"],
+            offset_ms=offset,
+            expected_grant=item["grant_version"],
+        )
+
+    if float(probe_file(path)["format"]["duration"]) <= segment_seconds:
+        return ingest(path, 0)
+    with tempfile.TemporaryDirectory(dir=db.DATA, prefix="archive-parts-") as temp:
+        root = Path(temp)
+        execute(
+            ffmpeg(
+                *local(path),
+                "-map",
+                "0:v:0",
+                "-map",
+                "0:a:0?",
+                "-c",
+                "copy",
+                "-f",
+                "segment",
+                "-avoid_negative_ts",
+                "disabled",
+                "-segment_time",
+                str(segment_seconds),
+                "-reset_timestamps",
+                "1",
+                "-segment_list",
+                "parts.csv",
+                "-segment_list_type",
+                "csv",
+                "part-%06d.mp4",
+            ),
+            cwd=root,
+            timeout=3600,
+        )
+        first = None
+        with (root / "parts.csv").open(newline="") as manifest:
+            for name, start, end in csv.reader(manifest):
+                if not re.fullmatch(r"part-\d{6}\.mp4", name) or float(end) <= float(
+                    start
+                ):
+                    raise ValueError("Invalid archive segment manifest")
+                jid = ingest(root / name, round(float(start) * 1000))
+                first = first or jid
+        if not first:
+            raise ValueError("Archive has no decodable segments")
+        return first

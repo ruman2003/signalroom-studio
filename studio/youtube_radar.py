@@ -74,7 +74,24 @@ def feed(name):
     if out:
         try:
             s = get("https://www.youtube.com/channel/" + cid)
-            m = re.search("(" + NUM + r") subscribers", s, re.I)
+            vanity = re.search(
+                r'"vanityChannelUrl":"https://(?:www\.)?youtube\.com/(@[^"/]+)"',
+                s,
+                re.I,
+            )
+            m = (
+                re.search(
+                    r'"subtitle":\{"content":"[^"]{0,12}'
+                    + re.escape(vanity[1])
+                    + r'[^"]{1,20}?('
+                    + NUM
+                    + r") subscribers",
+                    s,
+                    re.I,
+                )
+                if vanity
+                else None
+            )
             for row in out:
                 row["subscribers"] = number(m[1]) if m else None
         except httpx.HTTPError:
